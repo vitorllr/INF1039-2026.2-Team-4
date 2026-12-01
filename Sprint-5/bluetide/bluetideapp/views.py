@@ -5,6 +5,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.utils import timezone
 
+from .services.alerts import build_alerts
 from .services.catalog import BEACH_POINTS, BEACH_POINTS_BY_SLUG
 from .services.providers import ConditionsService, is_demo_mode
 from .services.recommendations import (
@@ -39,6 +40,48 @@ def _status_presentation(status):
         "propria": ("Água própria", "success"),
         "impropria": ("Água imprópria", "danger"),
     }.get(status, ("Sem boletim", "neutral"))
+
+
+HISTORY_PRESENTATION = {
+    "propria": ("Própria", "success"),
+    "impropria": ("Imprópria", "danger"),
+    "nao_realizada": ("Não realizada", "neutral"),
+}
+WEEKDAYS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
+
+
+def _water_history(conditions, now):
+    today = timezone.localtime(now).date()
+    rows = []
+    for collected_on, status in conditions.water_history:
+        label, tone = HISTORY_PRESENTATION.get(status, ("Sem informação", "neutral"))
+        rows.append(
+            {
+                "date": collected_on,
+                "weekday": WEEKDAYS[collected_on.weekday()],
+                "status": status,
+                "label": label,
+                "tone": tone,
+                "age_days": (today - collected_on).days,
+            }
+        )
+    valid = [row for row in rows if row["status"] in ("propria", "impropria")]
+    proper = sum(1 for row in valid if row["status"] == "propria")
+    streak = 0
+    for row in valid:
+        if row["status"] != valid[0]["status"]:
+            break
+        streak += 1
+    return {
+        "rows": rows,
+        "valid_count": len(valid),
+        "proper_count": proper,
+        "improper_count": len(valid) - proper,
+        "streak": streak,
+        "streak_status": valid[0]["label"].lower() if valid else None,
+        "oldest": rows[-1]["date"] if rows else None,
+        "newest": rows[0]["date"] if rows else None,
+    }
 
 
 def _water_notice(items, now):
@@ -108,6 +151,7 @@ def _dataset(request):
         "is_demo": is_demo_mode(),
         "water_notice": None if is_demo_mode() else _water_notice(items, now),
         "data_errors": data_errors,
+        "now": now,
     }
 
 
@@ -149,7 +193,9 @@ def duvidas(request):
 
 
 def alertas(request):
-    return render(request, "alertas.html")
+    context = _dataset(request)
+    context["alerts"] = build_alerts(context["items"], context["water_notice"], context["now"])
+    return render(request, "alertas.html", context)
 
 
 def filtros(request):
@@ -163,6 +209,7 @@ def detalhes(request, slug="ipanema-posto-9"):
     context["item"] = next(
         item for item in context["items"] if item["conditions"].beach.slug == slug
     )
+    context["history"] = _water_history(context["item"]["conditions"], context["now"])
     return render(request, "detalhes.html", context)
 
 

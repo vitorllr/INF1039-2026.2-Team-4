@@ -59,6 +59,13 @@ It needs `pip install -r requirements-inea.txt` and keeps the previous file if a
 Each posto is mapped to the nearest INEA monitoring point in `bluetideapp/data/inea_pontos.json`, estimated by distance.
 INEA does not monitor by posto, so the app labels these as the nearest INEA point.
 The Sprint 9 rule marks a collection older than 9 days as old and older than 30 days as unusable, and the notice in the app says so.
+Each posto also stores the last 8 collections of its INEA point (`history`, newest first, including "não realizada"), shown on the details screen as "Últimas coletas do INEA".
+
+## Alerts screen
+
+`/alertas/` builds its messages in `bluetideapp/services/alerts.py` from the INEA collections and the rain of the last 24 hours, with the same limits as the recommendation.
+It flags postos that became improper or proper again, postos still improper, old or expired collections, heavy or moderate rain after the last collection, and missing data.
+The "Qualidade da água" and "Chuva" switches hide the messages of that type on the page.
 
 Live marine and weather data come from Open-Meteo.
 If Open-Meteo fails, the UI keeps the supporting values visible but suspends recommendations.

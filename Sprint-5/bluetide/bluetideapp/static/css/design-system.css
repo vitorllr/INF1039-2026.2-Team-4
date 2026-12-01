@@ -713,6 +713,125 @@ h3 {
     border-left: 4px solid var(--tide-600);
 }
 
+.history-card-danger {
+    border-left-color: var(--danger);
+}
+
+.history-card-warning {
+    border-left-color: var(--warning);
+}
+
+.history-card-success {
+    border-left-color: var(--success);
+}
+
+.history-card-neutral {
+    border-left-color: var(--neutral);
+}
+
+.history-card h3 {
+    margin: 0.8rem 0 0.4rem;
+}
+
+.alert-feed {
+    display: grid;
+    min-width: 0;
+    gap: 1rem;
+}
+
+.alert-meta,
+.alert-foot {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.alert-foot p {
+    margin: 0;
+}
+
+.alert-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.alert-links a {
+    color: var(--tide-700);
+    font-weight: 700;
+}
+
+.water-history .section-heading .badge {
+    flex: none;
+    white-space: nowrap;
+}
+
+.history-strip {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-dot {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+}
+
+.history-dot-success {
+    background: var(--success);
+}
+
+.history-dot-danger {
+    background: var(--danger);
+}
+
+.history-dot-neutral {
+    background: var(--neutral);
+    opacity: 0.45;
+}
+
+.history-strip-caption {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.35rem 0 0;
+}
+
+.history-summary {
+    margin: 0.9rem 0 0;
+    color: var(--ink-700);
+}
+
+.history-list {
+    display: grid;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.history-date {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
 .filter-group {
     display: grid;
     gap: 0.7rem;

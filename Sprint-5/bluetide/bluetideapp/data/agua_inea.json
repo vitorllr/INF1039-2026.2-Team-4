@@ -9,7 +9,41 @@
         "inea_point": "AR000",
         "inea_location": "Canto esquerdo da praia",
         "distance_m": 114,
-        "source": "INEA, coleta de 18/11/2026"
+        "source": "INEA, coleta de 18/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-10-15",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-10-08",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-09-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-09-21",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-09-17",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-09-10",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-03",
+            "status": "propria"
+          }
+        ]
       }
     },
     "ipanema-posto-8": {
@@ -19,7 +53,41 @@
         "inea_point": "IP006",
         "inea_location": "Em frente à Rua Joana Angélica",
         "distance_m": 479,
-        "source": "INEA, coleta de 18/11/2026"
+        "source": "INEA, coleta de 18/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-10-15",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-10-08",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-21",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-17",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-10",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-03",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "ipanema-posto-9": {
@@ -29,7 +97,41 @@
         "inea_point": "IP006",
         "inea_location": "Em frente à Rua Joana Angélica",
         "distance_m": 43,
-        "source": "INEA, coleta de 18/11/2026"
+        "source": "INEA, coleta de 18/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-10-15",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-10-08",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-21",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-17",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-10",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-03",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "ipanema-posto-10": {
@@ -39,7 +141,41 @@
         "inea_point": "IP010",
         "inea_location": "Em frente à Rua Garcia D'Ávila",
         "distance_m": 227,
-        "source": "INEA, coleta de 18/11/2026"
+        "source": "INEA, coleta de 18/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-10-15",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-10-08",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-21",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-17",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-10",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-03",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "ipanema-posto-11": {
@@ -49,7 +185,41 @@
         "inea_point": "LB003",
         "inea_location": "Em frente à Rua Afrânio de Melo Franco",
         "distance_m": 318,
-        "source": "INEA, coleta de 18/11/2026"
+        "source": "INEA, coleta de 18/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-10-15",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-10-08",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-21",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-17",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-10",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-09-03",
+            "status": "impropria"
+          }
+        ]
       }
     }
   }
