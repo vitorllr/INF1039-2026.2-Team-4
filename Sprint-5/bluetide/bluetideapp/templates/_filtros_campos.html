@@ -1,0 +1,15 @@
+<div class="grid-2">
+    <fieldset class="card filter-group">
+        <legend><h2>Qualidade da água</h2></legend>
+        <label class="filter-option"><input type="checkbox" name="status" value="propria"{% if "propria" in statuses %} checked{% endif %}><span><strong>Própria</strong><br><span class="small muted">Boletim recente dentro do limite.</span></span></label>
+        <label class="filter-option"><input type="checkbox" name="status" value="atencao"{% if "atencao" in statuses %} checked{% endif %}><span><strong>Atenção</strong><br><span class="small muted">Há uma condição que pede cautela.</span></span></label>
+        <label class="filter-option"><input type="checkbox" name="status" value="impropria"{% if "impropria" in statuses %} checked{% endif %}><span><strong>Evite o banho</strong><br><span class="small muted">Água imprópria ou chuva forte.</span></span></label>
+        <label class="filter-option"><input type="checkbox" name="status" value="sem_dados"{% if "sem_dados" in statuses %} checked{% endif %}><span><strong>Sem recomendação</strong><br><span class="small muted">Mostra pontos ausentes, vencidos ou incompletos.</span></span></label>
+    </fieldset>
+    <fieldset class="card filter-group">
+        <legend><h2>Perfil do dia</h2></legend>
+        <label class="filter-option"><input type="radio" name="perfil" value="tranquilo"{% if profile == "tranquilo" %} checked{% endif %}><span><strong>Banho tranquilo</strong><br><span class="small muted">Prefere ondas menores e vento leve.</span></span></label>
+        <label class="filter-option"><input type="radio" name="perfil" value="surf"{% if profile == "surf" %} checked{% endif %}><span><strong>Surf iniciante</strong><br><span class="small muted">Procura ondas moderadas com vento controlado.</span></span></label>
+        <label class="filter-option"><input type="radio" name="perfil" value="neutro"{% if profile == "neutro" %} checked{% endif %}><span><strong>Sem preferência</strong><br><span class="small muted">Ordena somente por qualidade e atualidade.</span></span></label>
+    </fieldset>
+</div>
