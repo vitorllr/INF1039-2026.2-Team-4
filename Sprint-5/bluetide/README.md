@@ -31,6 +31,15 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/web/`.
 
+## Demo login
+
+The migration `0002_demo_user` creates a public demonstration user.
+Username `demo`, password `bluetide-demo`.
+These credentials are for local demos only and are not a secret.
+Sign in at `/entrar/` and sign out with the "Sair" button in the header or sidebar.
+Profile, favorites and alerts need a session and redirect to the login page otherwise.
+The map, search, compare, details and FAQ stay public, so `BLUETIDE_DATA_MODE=demo` and the demo video keep working.
+
 ## Data configuration
 
 `BLUETIDE_DATA_MODE` accepts `live` or `demo` and defaults to `live`.

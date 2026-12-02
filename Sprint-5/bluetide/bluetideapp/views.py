@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import render
 from django.utils import timezone
@@ -133,11 +134,13 @@ def pesquisa(request):
     return render(request, "pesquisa.html", context)
 
 
+@login_required
 def perfil(request):
     profile = normalize_profile(request.GET.get("perfil"))
     return render(request, "perfil.html", _profile_context(profile))
 
 
+@login_required
 def favoritos(request):
     context = _dataset(request)
     context["items"] = [item for item in context["items"] if item["favorite"]]
@@ -148,6 +151,7 @@ def duvidas(request):
     return render(request, "duvidas_frequentes.html")
 
 
+@login_required
 def alertas(request):
     return render(request, "alertas.html")
 
