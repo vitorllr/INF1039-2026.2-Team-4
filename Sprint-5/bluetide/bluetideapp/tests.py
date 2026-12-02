@@ -7,9 +7,10 @@ from pathlib import Path
 from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
-from django.test import Client, SimpleTestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
+from .models import Usuario
 from .services import inea
 from .services.catalog import BEACH_POINTS
 from .services.providers import (
@@ -250,10 +251,7 @@ class ViewTests(SimpleTestCase):
             "/",
             "/web/",
             "/pesquisa/",
-            "/perfil/",
-            "/favoritos/",
             "/faq/",
-            "/alertas/",
             "/filtros/",
             "/comparar/",
             "/detalhes/",
@@ -263,6 +261,14 @@ class ViewTests(SimpleTestCase):
         for route in routes:
             with self.subTest(route=route):
                 self.assertEqual(self.client.get(route).status_code, 200)
+
+    def test_personal_routes_redirect_to_login_without_session(self):
+        for route in ("/perfil/", "/favoritos/", "/alertas/"):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertRedirects(
+                    response, f"/entrar/?next={route}", fetch_redirect_response=False
+                )
 
     def test_search_filters_without_client_side_script(self):
         response = self.client.get("/pesquisa/", {"q": "Posto 8"})
@@ -652,11 +658,12 @@ class ProfileBehaviorTests(SimpleTestCase):
 
 
 @override_settings(BLUETIDE_DATA_MODE="demo")
-class ProfileScreenTests(SimpleTestCase):
+class ProfileScreenTests(TestCase):
     def setUp(self):
         self.client = Client(HTTP_HOST="127.0.0.1")
 
     def test_profile_screen_links_profiles_and_explains_weights(self):
+        self.client.login(username="demo", password="bluetide-demo")
         response = self.client.get("/perfil/", {"perfil": "surf"})
 
         self.assertContains(response, 'href="/web/?perfil=surf"')
@@ -667,3 +674,54 @@ class ProfileScreenTests(SimpleTestCase):
 
         self.assertContains(response, "Maré não alta")
         self.assertContains(response, "Pesa mais a onda, depois a chuva")
+
+
+@override_settings(BLUETIDE_DATA_MODE="demo")
+class LoginTests(TestCase):
+    CREDENTIALS = {"username": "demo", "password": "bluetide-demo"}
+
+    def setUp(self):
+        self.client = Client(HTTP_HOST="127.0.0.1")
+
+    def test_demo_user_is_created_by_migration(self):
+        self.assertTrue(Usuario.objects.filter(username="demo").exists())
+
+    def test_login_page_renders_with_entrar_link_in_header(self):
+        response = self.client.get("/entrar/")
+
+        self.assertContains(response, "Entrar no BlueTide")
+        self.assertContains(response, 'href="/entrar/"')
+        self.assertNotContains(response, "Sair")
+
+    def test_login_redirects_to_app_and_shows_sair(self):
+        response = self.client.post("/entrar/", self.CREDENTIALS)
+
+        self.assertRedirects(response, "/web/", fetch_redirect_response=False)
+        page = self.client.get("/perfil/")
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Sair")
+        self.assertNotContains(page, 'href="/entrar/"')
+
+    def test_login_follows_next_for_protected_page(self):
+        response = self.client.post("/entrar/?next=/favoritos/", self.CREDENTIALS)
+
+        self.assertRedirects(response, "/favoritos/", fetch_redirect_response=False)
+
+    def test_wrong_password_stays_on_login(self):
+        response = self.client.post("/entrar/", {**self.CREDENTIALS, "password": "errada"})
+
+        self.assertContains(response, "Usuário ou senha incorretos")
+        self.assertEqual(self.client.get("/perfil/").status_code, 302)
+
+    def test_logout_returns_to_login_and_ends_session(self):
+        self.client.post("/entrar/", self.CREDENTIALS)
+
+        response = self.client.post("/sair/")
+
+        self.assertRedirects(response, "/entrar/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/perfil/").status_code, 302)
+
+    def test_map_and_search_stay_public(self):
+        for route in ("/", "/web/", "/pesquisa/", "/comparar/", "/faq/"):
+            with self.subTest(route=route):
+                self.assertEqual(self.client.get(route).status_code, 200)

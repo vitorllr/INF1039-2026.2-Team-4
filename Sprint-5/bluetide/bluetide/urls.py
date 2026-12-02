@@ -17,12 +17,19 @@ Including another URLconf
 
 
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from bluetideapp import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path(
+        "entrar/",
+        auth_views.LoginView.as_view(template_name="login.html", redirect_authenticated_user=True),
+        name="login",
+    ),
+    path("sair/", auth_views.LogoutView.as_view(), name="logout"),
     path("", views.home, name="home"),
     path("pesquisa/", views.pesquisa, name="pesquisa"),
     path("web/", views.mapa_web, name="mapa_web"),
