@@ -119,8 +119,27 @@ def mapa_web(request):
     return render(request, "mapa.html", _dataset(request))
 
 
+STATUS_FILTERS = {
+    "propria": ("Própria", "verde"),
+    "atencao": ("Atenção", "amarelo"),
+    "impropria": ("Evite o banho", "vermelho"),
+    "sem_dados": ("Sem recomendação", None),
+}
+
+
+def _selected_statuses(request):
+    return [key for key in STATUS_FILTERS if key in request.GET.getlist("status")]
+
+
+def _matches_status(item, statuses):
+    return item["recommendation"].color in {STATUS_FILTERS[key][1] for key in statuses}
+
+
 def pesquisa(request):
     context = _dataset(request)
+    statuses = _selected_statuses(request)
+    if statuses:
+        context["items"] = [item for item in context["items"] if _matches_status(item, statuses)]
     query = request.GET.get("q", "").strip().casefold()
     if query:
         context["items"] = [
@@ -130,6 +149,8 @@ def pesquisa(request):
             or query in item["conditions"].beach.neighborhood.casefold()
         ]
     context["query"] = request.GET.get("q", "").strip()
+    context["statuses"] = statuses
+    context["status_labels"] = [STATUS_FILTERS[key][0] for key in statuses]
     return render(request, "pesquisa.html", context)
 
 
@@ -153,7 +174,10 @@ def alertas(request):
 
 
 def filtros(request):
-    return render(request, "filtro-toggle.html")
+    context = _profile_context(normalize_profile(request.GET.get("perfil")))
+    context["statuses"] = _selected_statuses(request)
+    context["query"] = request.GET.get("q", "").strip()
+    return render(request, "filtro-toggle.html", context)
 
 
 def detalhes(request, slug="ipanema-posto-9"):

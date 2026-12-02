@@ -270,6 +270,36 @@ class ViewTests(SimpleTestCase):
         self.assertContains(response, "Posto 8")
         self.assertNotContains(response, "Posto 9")
 
+    def test_status_filter_keeps_only_matching_points(self):
+        everything = self.client.get("/pesquisa/").context["items"]
+        colors = {i["recommendation"].color for i in everything}
+        self.assertGreater(len(colors), 1, "fixture precisa de mais de uma cor")
+        response = self.client.get("/pesquisa/", {"status": "atencao"})
+        items = response.context["items"]
+        self.assertTrue(items)
+        self.assertEqual({i["recommendation"].color for i in items}, {"amarelo"})
+
+    def test_combined_status_filters_and_search(self):
+        both = self.client.get("/pesquisa/", {"status": ["propria", "atencao"]}).context["items"]
+        self.assertEqual({i["recommendation"].color for i in both} - {"verde", "amarelo"}, set())
+        only = self.client.get("/pesquisa/", {"status": ["propria", "atencao"], "q": "Posto 8"}).context["items"]
+        self.assertTrue(all("Posto 8" in i["conditions"].beach.display_name for i in only))
+
+    def test_unknown_status_is_ignored_and_empty_state_is_shown(self):
+        total = len(self.client.get("/pesquisa/").context["items"])
+        self.assertEqual(len(self.client.get("/pesquisa/", {"status": "xyz"}).context["items"]), total)
+        response = self.client.get("/pesquisa/", {"status": "propria", "q": "zzz"})
+        self.assertContains(response, "Nenhum ponto combina com os filtros")
+
+    def test_filter_page_keeps_selected_state(self):
+        response = self.client.get("/filtros/", {"status": "atencao", "perfil": "surf", "q": "Posto 8"})
+        html = response.content.decode()
+        self.assertRegex(html, r'value="atencao"[^>]*checked')
+        self.assertNotRegex(html, r'value="propria"[^>]*checked')
+        self.assertRegex(html, r'value="surf"[^>]*checked')
+        self.assertNotRegex(html, r'value="tranquilo"[^>]*checked')
+        self.assertContains(response, 'name="q" value="Posto 8"')
+
     def test_profile_changes_explanation(self):
         response = self.client.get("/praias/ipanema-posto-9/", {"perfil": "surf"})
 
