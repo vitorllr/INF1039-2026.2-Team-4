@@ -76,19 +76,40 @@
     <aside class="map-summary" aria-label="Pontos ordenados pela recomendação">
         <div class="card">
             <p class="eyebrow">Leitura do mapa</p>
-            <h2>Melhores para você</h2>
-            <p class="small muted" style="margin-bottom: 0;">A cor vem da água, da chuva e da maré. Seu perfil só desempata pontos da mesma cor.</p>
+            <h2 id="best-title">Melhores para você</h2>
+            <p class="small muted">A cor vem da água, da chuva e da maré. Seu perfil só desempata pontos da mesma cor.</p>
+            <p class="small best-priority"><strong>{{ profile_label }}:</strong> {{ profile_priority }}</p>
         </div>
-        {% for item in best %}
-            {% include "_beach_card.html" %}
-        {% empty %}
+        {% if best %}
+        <p class="best-count">{{ best|length }} {{ best|length|pluralize:"ponto recomendável,pontos recomendáveis" }}, em ordem para o seu perfil</p>
+        <div class="best-frame" data-best-frame>
+            <div class="best-scroll" role="region" aria-labelledby="best-title" tabindex="0" data-best-scroll>
+                <ol class="best-list" role="list">
+                    {% for item in best %}{% with c=item.conditions r=item.recommendation %}
+                    <li class="best-item">
+                        <span class="best-position">{{ forloop.counter }}</span>
+                        <div class="best-body">
+                            <h3><a class="best-link" href="{% url 'detalhes_praia' c.beach.slug %}?perfil={{ profile }}">{{ c.beach.display_name }}</a></h3>
+                            <p class="small muted">{{ c.beach.neighborhood }}</p>
+                            <span class="badge badge-{{ r.tone }}">{{ r.label }}</span>
+                            {% if r.fit_reasons %}<p class="best-reason">{{ r.fit_reasons.0 }}</p>{% endif %}
+                            <p class="best-metrics"><span>Ondas {% if c.wave_height == None %}Indisp.{% else %}{{ c.wave_height|floatformat:1 }} m{% endif %}</span> <span>Vento {% if c.wind_speed == None %}Indisp.{% else %}{{ c.wind_speed|floatformat:0 }} km/h{% endif %}</span> <span>Chuva 24h {% if c.rain_24h == None %}Indisp.{% else %}{{ c.rain_24h|floatformat:1 }} mm{% endif %}</span></p>
+                        </div>
+                        {% include "_favorite_button.html" %}
+                    </li>
+                    {% endwith %}{% endfor %}
+                </ol>
+            </div>
+            <span class="best-more" aria-hidden="true">Role para ver mais ↓</span>
+        </div>
+        {% else %}
         <div class="card"><p class="small muted" style="margin: 0;">Nenhum ponto recomendável agora. Veja os motivos em cada ponto.</p></div>
-        {% endfor %}
+        {% endif %}
         <a class="button-secondary" href="{% url 'pesquisa' %}?perfil={{ profile }}">Ver os {{ items|length }} pontos</a>
     </aside>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'js/mapa.js' %}?v=20261207d"></script>
+<script src="{% static 'js/mapa.js' %}?v=20261207e"></script>
 {% endblock %}

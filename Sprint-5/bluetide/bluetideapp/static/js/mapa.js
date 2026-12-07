@@ -1,3 +1,13 @@
+// Avisa que a lista de melhores pontos continua abaixo do que está visível.
+(() => {
+    const frame = document.querySelector("[data-best-frame]");
+    const list = frame?.querySelector("[data-best-scroll]");
+    if (!list) return;
+    const update = () => frame.classList.toggle("has-more", list.scrollHeight - list.clientHeight - list.scrollTop > 4);
+    list.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(list);
+})();
+
 (() => {
     const frame = document.querySelector("[data-coast-map]");
     const svg = frame?.querySelector("[data-map-svg]");

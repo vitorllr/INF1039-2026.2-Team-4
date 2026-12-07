@@ -177,7 +177,7 @@ def _dataset(request):
     )
     return {
         "items": items,
-        "best": [item for item in items if item["recommendation"].recommendable][:2],
+        "best": [item for item in items if item["recommendation"].recommendable],
         **_profile_context(profile),
         "data_mode": settings.BLUETIDE_DATA_MODE,
         "is_demo": is_demo_mode(),

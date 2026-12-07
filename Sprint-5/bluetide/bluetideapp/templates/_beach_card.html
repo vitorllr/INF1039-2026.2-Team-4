@@ -12,9 +12,9 @@
     <div><span class="badge badge-{{ item.water_tone }}">{{ item.water_label }} · {{ item.water_age }}</span></div>
 
     <div class="metrics" aria-label="Condições resumidas">
-        <div class="metric"><span class="metric-label">Ondas</span><span class="metric-value">{{ c.wave_height|floatformat:1|default_if_none:"-" }} m</span></div>
+        <div class="metric"><span class="metric-label">Ondas</span><span class="metric-value">{% if c.wave_height == None %}Indisp.{% else %}{{ c.wave_height|floatformat:1 }} m{% endif %}</span></div>
         <div class="metric"><span class="metric-label">Vento</span><span class="metric-value">{% if c.wind_speed == None %}Indisp.{% else %}{{ c.wind_speed|floatformat:0 }} km/h{% endif %}</span></div>
-        <div class="metric"><span class="metric-label">Chuva 24h</span><span class="metric-value">{{ c.rain_24h|floatformat:1|default_if_none:"-" }} mm</span></div>
+        <div class="metric"><span class="metric-label">Chuva 24h</span><span class="metric-value">{% if c.rain_24h == None %}Indisp.{% else %}{{ c.rain_24h|floatformat:1 }} mm{% endif %}</span></div>
     </div>
 
     <div class="recommendation recommendation-{{ r.tone }}">
