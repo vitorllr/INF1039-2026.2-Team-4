@@ -776,11 +776,11 @@ class ProfileScreenTests(TestCase):
     def setUp(self):
         self.client = Client(HTTP_HOST="127.0.0.1")
 
-    def test_profile_screen_links_profiles_and_explains_weights(self):
+    def test_profile_screen_lists_profiles_and_explains_weights(self):
         self.client.login(username="demo", password="bluetide-demo")
-        response = self.client.get("/perfil/", {"perfil": "surf"})
+        response = self.client.get("/perfil/")
 
-        self.assertContains(response, 'href="/web/?perfil=surf"')
+        self.assertContains(response, 'name="perfil_praia" value="surf"')
         self.assertContains(response, "Pesa mais a onda, depois o vento")
 
     def test_detail_shows_tide_and_profile_weights(self):
@@ -1166,3 +1166,128 @@ class FavoritesTests(TestCase):
     def test_compare_keeps_region_when_profile_changes(self):
         response = self.client.get("/comparar/?regiao=oeste")
         self.assertContains(response, 'href="?perfil=surf&amp;regiao=oeste"')
+
+
+@override_settings(BLUETIDE_DATA_MODE="demo")
+class PerfilPreferencesTests(TestCase):
+    VALID = {
+        "nome": "Ana Lima",
+        "cidade": "Niterói",
+        "estado": "rj",
+        "perfil_praia": "surf",
+        "meio_transporte_preferido": "a_pe",
+        "regiao_padrao": "oeste",
+        "alertas_mudanca": "on",
+    }
+
+    def setUp(self):
+        self.client = Client(HTTP_HOST="127.0.0.1")
+        self.user = Usuario.objects.create_user(
+            username="ana", email="ana@bluetide.example", password="x", nome="Ana"
+        )
+        self.other = Usuario.objects.create_user(
+            username="beto", email="beto@bluetide.example", password="x", nome="Beto Souza"
+        )
+        self.client.force_login(self.user)
+
+    def test_new_user_starts_with_default_preferences(self):
+        self.assertEqual(self.user.perfil_praia, "tranquilo")
+        self.assertEqual(self.user.regiao_padrao, "ipanema")
+        self.assertFalse(self.user.economia_dados)
+        self.assertTrue(self.user.alertas_mudanca)
+
+    def test_demo_user_gets_city_and_transport_from_migration(self):
+        demo = Usuario.objects.get(username="demo")
+
+        self.assertEqual((demo.cidade, demo.estado, demo.meio_transporte_preferido), ("Rio de Janeiro", "RJ", "bicicleta"))
+
+    def test_saving_stores_every_preference_for_the_logged_user(self):
+        response = self.client.post("/perfil/", self.VALID)
+
+        self.assertRedirects(response, "/perfil/", fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nome, "Ana Lima")
+        self.assertEqual((self.user.cidade, self.user.estado), ("Niterói", "RJ"))
+        self.assertEqual(self.user.perfil_praia, "surf")
+        self.assertEqual(self.user.meio_transporte_preferido, "a_pe")
+        self.assertEqual(self.user.regiao_padrao, "oeste")
+        self.assertFalse(self.user.usar_localizacao_celular)
+        self.assertFalse(self.user.economia_dados)
+        self.assertTrue(self.user.alertas_mudanca)
+
+    def test_preferences_of_other_users_do_not_change(self):
+        self.client.post("/perfil/", self.VALID)
+
+        self.other.refresh_from_db()
+        self.assertEqual(self.other.nome, "Beto Souza")
+        self.assertEqual(self.other.perfil_praia, "tranquilo")
+
+    def test_saved_page_shows_choices_and_confirmation(self):
+        response = self.client.post("/perfil/", self.VALID, follow=True)
+
+        self.assertContains(response, "Preferências salvas.")
+        self.assertContains(response, 'value="surf" checked')
+        self.assertContains(response, 'value="a_pe" checked')
+        self.assertContains(response, 'value="oeste" checked')
+        self.assertContains(response, "Niterói, RJ")
+        self.assertContains(response, ">AL<")
+
+    def test_invalid_form_keeps_the_saved_data(self):
+        response = self.client.post("/perfil/", {**self.VALID, "nome": "   ", "estado": "R1"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Escreva seu nome.")
+        self.assertContains(response, "Use a sigla do estado com 2 letras")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nome, "Ana")
+        self.assertEqual(self.user.perfil_praia, "tranquilo")
+
+    def test_unknown_choice_is_rejected(self):
+        self.client.post("/perfil/", {**self.VALID, "perfil_praia": "kitesurf"})
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.perfil_praia, "tranquilo")
+
+    def test_saved_profile_and_region_open_the_map(self):
+        self.client.post("/perfil/", self.VALID)
+
+        response = self.client.get("/web/")
+
+        self.assertEqual(response.context["profile"], "surf")
+        self.assertEqual(response.context["area"], "oeste")
+
+    def test_url_still_overrides_the_saved_profile(self):
+        self.client.post("/perfil/", self.VALID)
+
+        response = self.client.get("/web/", {"perfil": "neutro", "regiao": "baia"})
+
+        self.assertEqual(response.context["profile"], "neutro")
+        self.assertEqual(response.context["area"], "baia")
+
+    def test_saved_profile_applies_to_search_and_filters(self):
+        self.client.post("/perfil/", self.VALID)
+
+        self.assertEqual(self.client.get("/pesquisa/").context["profile"], "surf")
+        self.assertEqual(self.client.get("/filtros/").context["profile"], "surf")
+
+    def test_visitor_keeps_the_default_profile(self):
+        self.client.logout()
+
+        response = self.client.get("/web/")
+
+        self.assertEqual(response.context["profile"], "tranquilo")
+        self.assertEqual(response.context["area"], "ipanema")
+
+    def test_profile_requires_login(self):
+        self.client.logout()
+
+        response = self.client.post("/perfil/", self.VALID)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/entrar/", response["Location"])
+
+    def test_header_avatar_uses_user_initials(self):
+        response = self.client.get("/web/")
+
+        self.assertContains(response, 'aria-label="Abrir perfil de Ana">AN<')
+        
