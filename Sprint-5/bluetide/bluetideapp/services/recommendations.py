@@ -23,6 +23,7 @@ COLOR_PRESENTATION = {
     YELLOW: ("Atenção", "warning"),
     RED: ("Evite o banho", "danger"),
 }
+WATER_NAMES = {"propria": "Própria", "impropria": "Imprópria"}
 CONFIDENCE_LABELS = {"alta": "Confiança alta", "media": "Confiança média", "baixa": "Confiança baixa"}
 
 VALID_PROFILES = {"tranquilo", "surf", "neutro"}
@@ -171,9 +172,29 @@ def _classify_water(conditions, now):
     if conditions.water_status not in ("propria", "impropria") or observed is None:
         return "sem_dado", None
     age = (timezone.localtime(now).date() - timezone.localtime(observed).date()).days
-    if age < 0 or age > MAX_WATER_DAYS:
-        return "sem_dado", age
-    return ("antiga" if age > FRESH_WATER_DAYS else "fresca"), age
+    return water_freshness(age), age
+
+
+def water_freshness(age_days):
+    if age_days < 0 or age_days > MAX_WATER_DAYS:
+        return "sem_dado"
+    return "antiga" if age_days > FRESH_WATER_DAYS else "fresca"
+
+
+def water_badge(status, collected_on, today):
+    """Texto e tom do selo de água. Própria só fica verde enquanto a coleta vale; imprópria é sempre vermelha."""
+    name = WATER_NAMES.get(status)
+    if name is None:
+        return "Sem boletim", "neutral"
+    label = f"{name} em {collected_on:%d/%m}" if collected_on else name
+    if status == "impropria":
+        return label, "danger"
+    freshness = water_freshness((today - collected_on).days) if collected_on else "sem_dado"
+    return label, {"fresca": "success", "antiga": "warning"}.get(freshness, "neutral")
+
+
+def format_mm(value):
+    return f"{value:g}".replace(".", ",") + " mm"
 
 
 def _classify_rain(conditions, now):
@@ -211,7 +232,7 @@ def _rain_text(conditions):
     if conditions.rain_24h is None:
         return ""
     rain_1h = conditions.rain_1h if conditions.rain_1h is not None else 0.0
-    return f"{conditions.rain_24h:g} mm em 24 h, {rain_1h:g} mm na última hora"
+    return f"{format_mm(conditions.rain_24h)} em 24 h, {format_mm(rain_1h)} na última hora"
 
 
 def _profile_fit(conditions, profile):

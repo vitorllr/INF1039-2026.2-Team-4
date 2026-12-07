@@ -80,6 +80,8 @@ Each Ipanema posto is mapped to the nearest INEA monitoring point in `bluetideap
 INEA does not monitor by posto, so the app labels these as the nearest INEA point.
 The four points used by a posto appear inside it, and the other 57 are places of their own, for 62 places in total.
 The Sprint 9 rule marks a collection older than 9 days as old and older than 30 days as unusable, and the notice in the app says so.
+The water badge always names the collection day, and "Própria" is green only while the collection is not old (`water_badge` in `bluetideapp/services/recommendations.py`).
+"Imprópria" stays red at any age.
 Each point also stores up to the last 8 collections of its INEA point (`history`, newest first, including "não realizada"; the areas read from the weekly bulletin have only one), shown on the details screen as "Últimas coletas do INEA".
 
 The command finds the "Último Boletim Divulgado" and the year-history links by link text, never by a fixed PDF address (the Ilha and Paquetá bulletins are told apart by the region name in the address), and downloads with a 30 s timeout and a `User-Agent` that names the project.

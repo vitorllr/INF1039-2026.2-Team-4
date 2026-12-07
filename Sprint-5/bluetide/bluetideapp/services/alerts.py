@@ -6,6 +6,8 @@ from .recommendations import (
     RAIN_24H_HEAVY_MM,
     RAIN_24H_MODERATE_MM,
     classify_rain,
+    format_mm as _mm,
+    water_badge,
 )
 
 VALID_STATUSES = ("propria", "impropria")
@@ -17,11 +19,11 @@ MAX_NAMES_IN_TITLE = 3
 
 def build_alerts(items, water_notice, now):
     alerts = []
-    alerts += _water_alerts(items)
+    alerts += _water_alerts(items, timezone.localtime(now).date())
     alerts += _freshness_alerts(water_notice)
     alerts += _rain_alerts(items, now)
     alerts += _integration_alerts(items)
-    return sorted(alerts, key=lambda alert: (TONE_ORDER[alert["tone"]], alert["category"]))
+    return sorted(alerts, key=lambda alert: (alert["order"], alert["category"]))
 
 
 def _valid_history(conditions):
@@ -52,7 +54,7 @@ def _water_event(conditions):
     return (kind, latest_day, _streak(history))
 
 
-def _water_alerts(items):
+def _water_alerts(items, today):
     groups = {}
     for item in items:
         beach = item["conditions"].beach
@@ -73,7 +75,7 @@ def _water_alerts(items):
         if kind == "piorou":
             _, day, previous = event
             alerts.append(_alert(
-                "agua", "danger", "Água ficou imprópria",
+                "agua", "danger", f"Ficou imprópria em {day:%d/%m}",
                 f"{names} {'ficaram impróprios' if plural else 'ficou impróprio'}",
                 f"Na coleta de {day:%d/%m} o INEA marcou a água como imprópria. "
                 f"Na coleta anterior, de {previous:%d/%m}, ela estava própria.",
@@ -81,18 +83,20 @@ def _water_alerts(items):
             ))
         elif kind == "melhorou":
             _, day, previous = event
+            _, tone = water_badge("propria", day, today)
             alerts.append(_alert(
-                "agua", "success", "Água voltou a ficar própria",
+                "agua", tone, f"Voltou a ser própria em {day:%d/%m}",
                 f"{names} {'voltaram' if plural else 'voltou'} a ficar {'próprios' if plural else 'próprio'}",
                 f"Na coleta de {day:%d/%m} o INEA marcou a água como própria. "
                 f"Na coleta anterior, de {previous:%d/%m}, ela estava imprópria.",
-                f"Coleta do INEA de {day:%d/%m/%Y}", links,
+                f"Coleta do INEA de {day:%d/%m/%Y}", links, order="success",
             ))
         elif kind == "segue_impropria":
             _, day, streak = event
             sequence = f"nas últimas {streak} coletas" if streak > 1 else "na última coleta"
+            badge, tone = water_badge("impropria", day, today)
             alerts.append(_alert(
-                "agua", "danger", "Água imprópria",
+                "agua", tone, badge,
                 f"{names} {'seguem impróprios' if plural else 'segue impróprio'}",
                 f"{source} deu água imprópria {sequence}. Evite o banho de mar.",
                 f"Coleta do INEA de {day:%d/%m/%Y}", links,
@@ -100,12 +104,17 @@ def _water_alerts(items):
         elif kind == "segue_propria":
             _, day, streak = event
             sequence = f"nas últimas {streak} coletas" if streak > 1 else "na última coleta"
+            badge, tone = water_badge("propria", day, today)
+            if tone == "success":
+                state = "seguem próprios" if plural else "segue próprio"
+            else:
+                state = f"{'estavam próprios' if plural else 'estava próprio'} em {day:%d/%m}"
             alerts.append(_alert(
-                "agua", "success", "Água própria",
-                f"{names} {'seguem próprios' if plural else 'segue próprio'}",
+                "agua", tone, badge,
+                f"{names} {state}",
                 f"{source} deu água própria {sequence}. "
                 "Confira a chuva antes de entrar no mar.",
-                f"Coleta do INEA de {day:%d/%m/%Y}", links,
+                f"Coleta do INEA de {day:%d/%m/%Y}", links, order="success",
             ))
         else:
             alerts.append(_alert(
@@ -193,10 +202,6 @@ def _rain_alerts(items, now):
     )]
 
 
-def _mm(value):
-    return f"{value:g}".replace(".", ",") + " mm"
-
-
 def _rain_amount(conditions):
     rain_1h = conditions.rain_1h or 0.0
     text = f"{_mm(conditions.rain_24h)} nas últimas 24 h e {_mm(rain_1h)} na última hora"
@@ -237,8 +242,10 @@ def _integration_alerts(items):
     )]
 
 
-def _alert(category, tone, badge, title, message, when, links):
+def _alert(category, tone, badge, title, message, when, links, order=None):
+    """`order` mantém a posição pela gravidade do resultado quando o tom do selo muda pela idade da coleta."""
     return {
+        "order": TONE_ORDER[order or tone],
         "category": category,
         "tone": tone,
         "badge": badge,
