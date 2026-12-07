@@ -41,6 +41,7 @@ class Conditions:
     high_tide: bool | None = None
     water_point: str | None = None
     tide_note: str | None = None
+    water_history: tuple[tuple[date, str], ...] = ()
 
 
 def is_demo_mode() -> bool:
@@ -83,7 +84,22 @@ class FixtureConditionsProvider:
             high_tide=marine.get("high_tide") if marine.get("high_tide") in (True, False) else None,
             water_point=self._water_point(water),
             tide_note=None if marine.get("high_tide") in (True, False) else "maré sem dado na demonstração",
+            water_history=self._water_history(now, water),
         )
+
+    @staticmethod
+    def _water_history(now: datetime, water: dict[str, Any]) -> tuple[tuple[date, str], ...]:
+        history = []
+        for entry in water.get("history", []):
+            if entry.get("collected_on"):
+                collected_on = date.fromisoformat(entry["collected_on"])
+            elif entry.get("age_days") is not None:
+                collected_on = timezone.localtime(now).date() - timedelta(days=int(entry["age_days"]))
+            else:
+                continue
+            history.append((collected_on, entry.get("status") or "sem_informacao"))
+        history.sort(key=lambda pair: pair[0], reverse=True)
+        return tuple(history)
 
     @classmethod
     def _water_observed_at(cls, now: datetime, water: dict[str, Any]) -> datetime | None:
@@ -256,6 +272,7 @@ class ConditionsService:
                     water_observed_at=base.water_observed_at,
                     water_source=base.water_source,
                     water_point=base.water_point,
+                    water_history=base.water_history,
                 )
             else:
                 pending.append(base)

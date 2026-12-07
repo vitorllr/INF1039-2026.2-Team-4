@@ -12,8 +12,9 @@ from django.utils import timezone
 
 from .models import Usuario
 from .services import inea
-from .services.catalog import BEACH_POINTS, MAP_BOUNDS, POSTOS, project
 from .services import providers
+from .services.alerts import TONE_ORDER, build_alerts
+from .services.catalog import BEACH_POINTS, MAP_BOUNDS, POSTOS, project
 from .services.inea_pdf import ler_texto_do_boletim
 from .services.providers import (
     ConditionsService,
@@ -525,14 +526,7 @@ class IneaGeneratorTests(SimpleTestCase):
             self.assertRegex(point["water"]["source"], r"^INEA, (coleta|boletim) de ")
 
 
-class IneaModeTests(SimpleTestCase):
-    @override_settings(BLUETIDE_DATA_MODE="live", BLUETIDE_WATER_DATA_FILE="/nonexistent/agua.json")
-    def test_missing_water_file_suspends_recommendation_without_crashing(self):
-        conditions = ConditionsService().get(BEACH_POINTS[1], now=NOW)
-
-        self.assertIn("INEA", conditions.provider_error)
-        self.assertFalse(recommend(conditions, "tranquilo", now=NOW).available)
-
+class IneaLiveMixin:
     def setUp(self):
         self.client = Client(HTTP_HOST="127.0.0.1")
         self.folder = tempfile.TemporaryDirectory()
@@ -550,6 +544,15 @@ class IneaModeTests(SimpleTestCase):
             patch("bluetideapp.services.providers.OpenMeteoProvider", return_value=failing),
         ):
             return self.client.get(route)
+
+
+class IneaModeTests(IneaLiveMixin, SimpleTestCase):
+    @override_settings(BLUETIDE_DATA_MODE="live", BLUETIDE_WATER_DATA_FILE="/nonexistent/agua.json")
+    def test_missing_water_file_suspends_recommendation_without_crashing(self):
+        conditions = ConditionsService().get(BEACH_POINTS[1], now=NOW)
+
+        self.assertIn("INEA", conditions.provider_error)
+        self.assertFalse(recommend(conditions, "tranquilo", now=NOW).available)
 
     def test_age_comes_from_the_real_collection_date(self):
         provider = FixtureConditionsProvider(self.water_file)
@@ -785,6 +788,173 @@ class ProfileScreenTests(TestCase):
 
         self.assertContains(response, "Maré não alta")
         self.assertContains(response, "Pesa mais a onda, depois a chuva")
+
+
+class WaterHistoryTests(IneaLiveMixin, SimpleTestCase):
+    def test_generator_keeps_recent_collections_newest_first(self):
+        postos_map = json.loads(inea.POINTS_MAP_PATH.read_text(encoding="utf-8"))
+        points = inea_points()
+        points["IP006"]["coletas"] = [(date(2026, 9, 1) + timedelta(days=7 * k), "propria") for k in range(12)]
+
+        history = inea.build_water_data(points, postos_map, "u")["points"]["ipanema-posto-9"]["water"]["history"]
+
+        self.assertEqual(len(history), inea.HISTORY_SIZE)
+        self.assertEqual(history[0]["collected_on"], "2026-11-17")
+        self.assertEqual(history, sorted(history, key=lambda entry: entry["collected_on"], reverse=True))
+
+    def test_not_performed_collections_stay_in_the_history(self):
+        postos_map = json.loads(inea.POINTS_MAP_PATH.read_text(encoding="utf-8"))
+        points = inea_points()
+        points["IP006"]["coletas"].append((date(2026, 11, 20), "nao_realizada"))
+
+        water = inea.build_water_data(points, postos_map, "u")["points"]["ipanema-posto-8"]["water"]
+
+        self.assertEqual(water["history"][0], {"collected_on": "2026-11-20", "status": "nao_realizada"})
+        self.assertEqual(water["collected_on"], "2026-11-18")
+
+    def test_provider_reads_history_as_dates(self):
+        conditions = FixtureConditionsProvider(self.water_file).fetch(BEACH_POINTS[1], now=NOW)
+
+        self.assertEqual(conditions.water_history, ((date(2026, 11, 18), "impropria"), (date(2026, 11, 11), "propria")))
+
+    def test_detail_screen_lists_the_collections(self):
+        response = self.get("/praias/ipanema-posto-8/", timezone.make_aware(datetime(2026, 11, 23, 9)))
+
+        self.assertContains(response, "Últimas coletas do INEA")
+        self.assertContains(response, "1 de 2 próprias")
+        self.assertContains(response, "18/11/2026")
+        self.assertContains(response, "11/11/2026")
+        self.assertContains(response, "há 5 dias")
+        self.assertContains(response, "mudou o resultado")
+
+    def test_file_without_history_shows_empty_state(self):
+        for point in self.payload["points"].values():
+            del point["water"]["history"]
+        self.water_file.write_text(json.dumps(self.payload), encoding="utf-8")
+
+        response = self.get("/praias/ipanema-posto-8/", timezone.make_aware(datetime(2026, 11, 23, 9)))
+
+        self.assertContains(response, "Sem histórico de coletas do INEA")
+
+    def test_committed_file_has_history_for_every_posto(self):
+        data = json.loads(inea.WATER_FILE_PATH.read_text(encoding="utf-8"))
+
+        for point in data["points"].values():
+            history = point["water"]["history"]
+            self.assertTrue(history)
+            self.assertEqual(history[0]["collected_on"], point["water"]["collected_on"])
+
+
+def alert_item(beach, **changes):
+    base = FixtureConditionsProvider().fetch(beach, now=NOW)
+    return {"conditions": replace(base, **changes)}
+
+
+class AlertTests(SimpleTestCase):
+    def test_water_change_groups_postos_of_the_same_event(self):
+        history = ((date(2026, 11, 7), "impropria"), (date(2026, 11, 1), "propria"))
+        items = [alert_item(beach, water_history=history, provider_error=None) for beach in BEACH_POINTS[1:3]]
+
+        alerts = [a for a in build_alerts(items, None, NOW) if a["category"] == "agua"]
+
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0]["tone"], "danger")
+        self.assertEqual(alerts[0]["title"], "Posto 8 e Posto 9 ficaram impróprios")
+        self.assertIn("07/11", alerts[0]["message"])
+        self.assertIn("01/11", alerts[0]["message"])
+
+    def test_improvement_and_streak(self):
+        better = ((date(2026, 11, 7), "propria"), (date(2026, 11, 1), "impropria"))
+        streak = ((date(2026, 11, 7), "impropria"), (date(2026, 11, 1), "nao_realizada"),
+                  (date(2026, 10, 25), "impropria"), (date(2026, 10, 18), "impropria"))
+        items = [alert_item(BEACH_POINTS[0], water_history=better), alert_item(BEACH_POINTS[3], water_history=streak)]
+
+        titles = {a["title"]: a for a in build_alerts(items, None, NOW)}
+
+        self.assertEqual(titles["Posto 7 voltou a ficar próprio"]["tone"], "success")
+        self.assertIn("nas últimas 3 coletas", titles["Posto 10 segue impróprio"]["message"])
+
+    def test_heavy_rain_is_danger_and_mentions_older_collection(self):
+        items = [alert_item(beach, rain_24h=34.0, rain_1h=9.0) for beach in BEACH_POINTS]
+
+        rain = [a for a in build_alerts(items, None, NOW) if a["category"] == "chuva"]
+
+        self.assertEqual(rain[0]["tone"], "danger")
+        self.assertIn("34 mm", rain[0]["message"])
+        self.assertIn("7,6 mm em 1 h", rain[0]["message"])
+        self.assertIn("antes dessa chuva", rain[0]["message"])
+
+    def test_rain_levels_follow_recommendation_rule(self):
+        for rain_24h, tone in ((6.2, "warning"), (0.4, "success")):
+            with self.subTest(rain_24h=rain_24h):
+                items = [alert_item(beach, rain_24h=rain_24h, rain_1h=0.0) for beach in BEACH_POINTS]
+                rain = [a for a in build_alerts(items, None, NOW) if a["category"] == "chuva"]
+                self.assertEqual(rain[0]["tone"], tone)
+
+    def test_missing_rain_and_water_are_neutral(self):
+        items = [alert_item(BEACH_POINTS[0], rain_24h=None, water_status=None, water_observed_at=None, water_history=())]
+
+        tones = {a["badge"]: a["tone"] for a in build_alerts(items, None, NOW)}
+
+        self.assertEqual(tones["Sem dado de chuva"], "neutral")
+        self.assertEqual(tones["Sem boletim"], "neutral")
+
+    def test_many_places_are_counted_in_the_title_and_named_in_the_links(self):
+        history = ((date(2026, 11, 7), "impropria"), (date(2026, 11, 1), "propria"))
+        items = [alert_item(beach, water_history=history) for beach in BEACH_POINTS]
+
+        alert = next(a for a in build_alerts(items, None, NOW) if a["badge"] == "Água ficou imprópria")
+
+        self.assertEqual(alert["title"], f"{len(BEACH_POINTS)} pontos ficaram impróprios")
+        self.assertEqual(len(alert["links"]), len(BEACH_POINTS))
+        inea_point = next(point for point in BEACH_POINTS if not point.is_posto)
+        self.assertIn((inea_point.display_name, inea_point.slug), alert["links"])
+
+    def test_local_rain_says_where(self):
+        items = [
+            alert_item(beach, rain_24h=34.0 if beach.region == "paqueta" else 0.0, rain_1h=0.0)
+            for beach in BEACH_POINTS
+        ]
+
+        rain = next(a for a in build_alerts(items, None, NOW) if a["category"] == "chuva")
+
+        self.assertEqual(rain["title"], "Chuva forte em Paquetá: evite o banho de mar")
+        self.assertIn("até 34 mm", rain["message"])
+
+    def test_alerts_are_sorted_most_severe_first(self):
+        items = [alert_item(beach) for beach in BEACH_POINTS]
+        order = [TONE_ORDER[a["tone"]] for a in build_alerts(items, None, NOW)]
+
+        self.assertEqual(order, sorted(order))
+
+
+class AlertScreenTests(IneaLiveMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(Usuario.objects.get(username="demo"))
+
+    def test_screen_shows_inea_messages_and_offline_rain(self):
+        response = self.get("/alertas/", timezone.make_aware(datetime(2026, 11, 23, 9)))
+
+        self.assertContains(response, "Alertas agora")
+        self.assertContains(response, "ficaram impróprios")
+        self.assertContains(response, "Na coleta de 18/11")
+        self.assertContains(response, "Alguns dados não foram atualizados")
+        self.assertContains(response, 'data-alert-category="agua"')
+        self.assertContains(response, 'data-alert-toggle="chuva"')
+        self.assertNotContains(response, "Chuva alterou a leitura do Posto 8")
+
+    def test_old_collection_becomes_an_alert(self):
+        response = self.get("/alertas/", timezone.make_aware(datetime(2026, 11, 30, 9)))
+
+        self.assertContains(response, "Coleta do INEA desatualizada")
+
+    @override_settings(BLUETIDE_DATA_MODE="demo")
+    def test_demo_screen_renders_with_notice(self):
+        response = self.client.get("/alertas/")
+
+        self.assertContains(response, "Modo demonstração")
+        self.assertContains(response, "Alertas agora")
 
 
 @override_settings(BLUETIDE_DATA_MODE="demo")

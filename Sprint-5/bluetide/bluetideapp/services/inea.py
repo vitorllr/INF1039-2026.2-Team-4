@@ -24,6 +24,9 @@ MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
 BULLETIN_HREF_MARKERS = ("Ilha-do-Governador", "Paqueta")
 MIN_POINTS = 30
 MIN_DATES = 10
+HISTORY_SIZE = 8
+# Mudou o conteúdo do JSON? Aumente, para o servidor refazer a cópia dele.
+FORMAT_VERSION = 2
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 POINTS_MAP_PATH = DATA_DIR / "inea_pontos.json"
 WATER_FILE_PATH = DATA_DIR / "agua_inea.json"
@@ -155,6 +158,11 @@ def latest_valid(collections):
     return None, None
 
 
+def recent_history(collections, size=HISTORY_SIZE):
+    recentes = list(reversed(collections))[:size]
+    return [{"collected_on": collected_on.isoformat(), "status": status} for collected_on, status in recentes]
+
+
 def build_water_data(
     points: dict,
     postos_map: dict,
@@ -192,11 +200,13 @@ def build_water_data(
             "inea_point": code,
             "inea_location": points[code].get("localizacao") or locations[code],
             "source": f"INEA, {reference} de {collected_on:%d/%m/%Y}",
+            "history": recent_history(points[code]["coletas"]),
         }
         if "distancia_m" in spec:
             water["distance_m"] = spec["distancia_m"]
         output[slug] = {"water": water}
     return {
+        "format": FORMAT_VERSION,
         "generated_at": (now or datetime.now(timezone.utc)).isoformat(timespec="seconds"),
         "source_url": source_url,
         "points": output,
@@ -301,7 +311,7 @@ def generate(
         ]
         state = cache_dir / STATE_FILE_NAME
         downloaded = [history, *bulletins, *([last_bulletin] if last_bulletin else [])]
-        key = "+".join(path.stem for path in downloaded) + f"@{today.isoformat()}"
+        key = "+".join(path.stem for path in downloaded) + f"@{today.isoformat()}#{FORMAT_VERSION}"
         if not force and output.exists() and read_previous(state).get("key") == key:
             _record_success(state, key)
             return None

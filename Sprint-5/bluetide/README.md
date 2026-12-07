@@ -80,6 +80,7 @@ Each Ipanema posto is mapped to the nearest INEA monitoring point in `bluetideap
 INEA does not monitor by posto, so the app labels these as the nearest INEA point.
 The four points used by a posto appear inside it, and the other 57 are places of their own, for 62 places in total.
 The Sprint 9 rule marks a collection older than 9 days as old and older than 30 days as unusable, and the notice in the app says so.
+Each point also stores up to the last 8 collections of its INEA point (`history`, newest first, including "não realizada"; the areas read from the weekly bulletin have only one), shown on the details screen as "Últimas coletas do INEA".
 
 The command finds the "Último Boletim Divulgado" and the year-history links by link text, never by a fixed PDF address (the Ilha and Paquetá bulletins are told apart by the region name in the address), and downloads with a 30 s timeout and a `User-Agent` that names the project.
 PDFs are cached by SHA-256 in `.inea-cache/` next to the output file (`--cache-dir` changes it).
@@ -149,6 +150,12 @@ Live marine and weather data come from Open-Meteo, in one marine and one weather
 Wave and tide values inside Guanabara Bay come from the same coarse ocean model and are less reliable there.
 If Open-Meteo fails, the UI keeps the supporting values visible but suspends recommendations.
 If the official water-quality file is missing, live weather alone cannot produce a recommendation.
+
+## Alerts screen
+
+`/alertas/` builds its messages in `bluetideapp/services/alerts.py` from the INEA collections and the rain of the last 24 hours, with the same limits as the recommendation.
+It covers every point in the catalog and flags points that became improper or proper again, points still improper, old or expired collections, heavy or moderate rain after the last collection, and missing data.
+The "Qualidade da água" and "Chuva" switches hide the messages of that type on the page.
 
 ## Map
 

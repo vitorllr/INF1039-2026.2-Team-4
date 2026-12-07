@@ -31,9 +31,15 @@ def is_enabled() -> bool:
     )
 
 
+def _runtime_data() -> dict:
+    """Vazio se a cópia não existe ou foi gravada por uma versão do código com outro conteúdo."""
+    data = inea.read_previous(runtime_file())
+    return data if data.get("format") == inea.FORMAT_VERSION else {}
+
+
 def newest_water_file() -> str:
     """A cópia do servidor, a menos que a versionada seja mais nova (por exemplo depois de um git pull)."""
-    runtime = inea.read_previous(runtime_file()).get("generated_at", "")
+    runtime = _runtime_data().get("generated_at", "")
     committed = inea.read_previous(inea.WATER_FILE_PATH).get("generated_at", "")
     return str(runtime_file()) if runtime > committed else str(inea.WATER_FILE_PATH)
 
@@ -49,7 +55,7 @@ def checked_recently(now: datetime) -> bool:
         age = now - datetime.fromisoformat(state["checked_at"])
     except (KeyError, TypeError, ValueError):
         return False
-    return runtime_file().exists() and timedelta(0) <= age < timedelta(hours=settings.BLUETIDE_INEA_REFRESH_HOURS)
+    return bool(_runtime_data()) and timedelta(0) <= age < timedelta(hours=settings.BLUETIDE_INEA_REFRESH_HOURS)
 
 
 def refresh_if_stale() -> None:

@@ -316,7 +316,10 @@ class BackgroundRefreshTests(SimpleTestCase):
         self.addCleanup(active.stop)
 
     def write_runtime(self, generated_at="2999-01-01T00:00:00+00:00", checked_hours_ago=None):
-        inea.write_atomic(inea_auto.runtime_file(), {"generated_at": generated_at, "points": {}})
+        inea.write_atomic(
+            inea_auto.runtime_file(),
+            {"format": inea.FORMAT_VERSION, "generated_at": generated_at, "points": {}},
+        )
         if checked_hours_ago is not None:
             checked_at = datetime.now(timezone.utc) - timedelta(hours=checked_hours_ago)
             inea.write_atomic(self.cache / inea.STATE_FILE_NAME, {"checked_at": checked_at.isoformat()})
@@ -352,6 +355,19 @@ class BackgroundRefreshTests(SimpleTestCase):
 
         self.assertTrue(inea_auto.checked_recently(datetime.now(timezone.utc)))
         self.assertEqual(inea.WATER_FILE_PATH.read_bytes(), committed)
+        with patch.object(inea_auto, "_active", True), patch.object(inea_auto, "newest_water_file") as newest:
+            newest.return_value = str(inea_auto.runtime_file())
+            places = ConditionsService(live_provider=_Live()).get_many(BEACH_POINTS)
+        self.assertEqual([place.beach.slug for place in places if not place.water_history], [])
+        self.assertEqual(places[0].water_history[0][0], date(2026, 11, 18))
+
+    def test_copy_written_by_an_older_format_is_ignored_and_redone(self):
+        self.write_runtime(checked_hours_ago=1)
+        inea.write_atomic(inea_auto.runtime_file(), {"generated_at": "2999-01-01T00:00:00+00:00", "points": {}})
+
+        self.assertFalse(inea_auto.checked_recently(datetime.now(timezone.utc)))
+        with patch.object(inea_auto, "_active", True):
+            self.assertEqual(inea_auto.water_file(), str(inea.WATER_FILE_PATH))
 
     def test_starts_one_thread_per_process_and_does_not_wait(self):
         release = threading.Event()
@@ -388,18 +404,23 @@ class BackgroundRefreshTests(SimpleTestCase):
         with patch.dict(providers._LIVE_CACHE, clear=True):
             service.get(beach)
             water.status = "impropria"
+            water.history = ((TODAY, "impropria"),)
             second = service.get(beach)
 
         self.assertEqual(second.water_status, "impropria")
+        self.assertEqual(second.water_history, ((TODAY, "impropria"),))
         self.assertEqual(live.calls, 1)
 
 
 class _Water:
+    history = ()
+
     def __init__(self, status):
         self.status = status
 
     def fetch(self, beach, now=None):
-        return Conditions(beach, self.status, now, "INEA", None, None, None, None, None, None, None, None, "fixture")
+        base = Conditions(beach, self.status, now, "INEA", None, None, None, None, None, None, None, None, "fixture")
+        return replace(base, water_history=self.history)
 
 
 class _Live:
