@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=20261207c">
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=20261207d">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -76,10 +76,10 @@
                 <div class="header-account">
                     {% if user.is_authenticated %}
                     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet-link quiet-button" type="submit">Sair</button></form>
+                    <a class="avatar" href="{% url 'perfil' %}" aria-label="Abrir perfil de Pedro">PS</a>
                     {% else %}
                     <a class="quiet-link" href="{% url 'login' %}">Entrar</a>
                     {% endif %}
-                    <a class="avatar" href="{% url 'perfil' %}" aria-label="Abrir perfil de Pedro">PS</a>
                 </div>
             </header>
 
@@ -108,7 +108,7 @@
         </nav>
     </div>
     {% endwith %}
-    <script src="{% static 'js/app.js' %}?v=20261108" defer></script>
+    <script src="{% static 'js/app.js' %}?v=20261207d" defer></script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

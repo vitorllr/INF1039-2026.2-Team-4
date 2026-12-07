@@ -46,5 +46,16 @@
         });
     });
 
+    // Favoritar recarrega a página; guarda a rolagem para a pessoa continuar onde estava.
+    const scrollKey = "bluetide:rolagem";
+    document.querySelectorAll("form[action^='/favoritos/']").forEach((form) => {
+        form.addEventListener("submit", () => {
+            sessionStorage.setItem(scrollKey, JSON.stringify([location.href, window.scrollY]));
+        });
+    });
+    const [savedUrl, savedScroll] = JSON.parse(sessionStorage.getItem(scrollKey) || "[]");
+    sessionStorage.removeItem(scrollKey);
+    if (savedUrl === location.href) window.scrollTo({ top: savedScroll, behavior: "instant" });
+
     syncNavigationAccessibility(false);
 })();
