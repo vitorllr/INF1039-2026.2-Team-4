@@ -1,18 +1,22 @@
 import json
 import tempfile
-from datetime import date
+import threading
+from dataclasses import replace
+from datetime import date, datetime, timedelta, timezone
 from io import StringIO
 from pathlib import Path
 from unittest import skipUnless
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
-from .services import inea
+from .services import inea, inea_auto, providers
 from .services.catalog import BEACH_POINTS
 from .services.inea_pdf import ler_historico, ler_texto_do_boletim, ler_ultimo_boletim, normalizar_status
+from .services.providers import Conditions, ConditionsService
 from .tests import inea_points
 
 try:
@@ -34,7 +38,7 @@ def read(name):
 
 
 def fake_fetcher(responses):
-    def fetcher(url):
+    def fetcher(url, validators=None):
         if url not in responses:
             raise inea.IneaError(f"sem resposta falsa para {url}")
         return responses[url]
@@ -87,7 +91,7 @@ class LinkDiscoveryTests(SimpleTestCase):
             inea.discover_links(html)
 
 
-@skipUnless(pdfplumber, "pdfplumber not installed (requirements-inea.txt)")
+@skipUnless(pdfplumber, "pdfplumber not installed (requirements.txt)")
 class ParserTests(SimpleTestCase):
     def test_history_2026(self):
         points = ler_historico(FIXTURES / "historico_2026.pdf")
@@ -108,7 +112,7 @@ class ParserTests(SimpleTestCase):
             normalizar_status("Talvez")
 
 
-@skipUnless(pdfplumber, "pdfplumber not installed (requirements-inea.txt)")
+@skipUnless(pdfplumber, "pdfplumber not installed (requirements.txt)")
 class JobTests(SimpleTestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -251,3 +255,156 @@ class CommandTests(SimpleTestCase):
                 with self.assertRaisesRegex(CommandError, "fora do ar"):
                     call_command("atualizar_agua_inea", output=target, stdout=StringIO())
             self.assertEqual(target.read_text(encoding="utf-8"), "{}")
+
+
+class ConditionalDownloadTests(SimpleTestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.cache = Path(folder.name)
+
+    def test_unchanged_pdf_is_not_downloaded_again(self):
+        seen = []
+
+        def server(url, validators):
+            seen.append(dict(validators))
+            if validators.get("etag") == '"v1"':
+                return None
+            validators["etag"] = '"v1"'
+            return b"%PDF-1.4 conteudo"
+
+        first = inea.fetch_pdf(URL_2026, self.cache, server)
+        second = inea.fetch_pdf(URL_2026, self.cache, server)
+
+        self.assertEqual(first, second)
+        self.assertEqual(seen, [{}, {"etag": '"v1"'}])
+
+    def test_lost_cache_file_downloads_in_full(self):
+        seen = []
+
+        def server(url, validators):
+            seen.append(dict(validators))
+            validators["etag"] = '"v1"'
+            return b"%PDF-1.4 conteudo"
+
+        inea.fetch_pdf(URL_2026, self.cache, server).unlink()
+        inea.fetch_pdf(URL_2026, self.cache, server)
+
+        self.assertEqual(seen, [{}, {}])
+
+    def test_http_304_means_unchanged(self):
+        error = HTTPError(URL_2026, 304, "Not Modified", {}, None)
+        with patch.object(inea, "urlopen", side_effect=error) as urlopen:
+            self.assertIsNone(inea.fetch(URL_2026, {"etag": '"v1"'}))
+
+        self.assertEqual(urlopen.call_args.args[0].get_header("If-none-match"), '"v1"')
+
+
+@override_settings(BLUETIDE_DATA_MODE="live", BLUETIDE_INEA_AUTO_REFRESH=True, BLUETIDE_INEA_REFRESH_HOURS=6)
+class BackgroundRefreshTests(SimpleTestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.cache = Path(folder.name)
+        override = override_settings(
+            BLUETIDE_INEA_CACHE_DIR=folder.name, BLUETIDE_WATER_DATA_FILE=str(inea.WATER_FILE_PATH)
+        )
+        override.enable()
+        self.addCleanup(override.disable)
+        active = patch.object(inea_auto, "_active", False)
+        active.start()
+        self.addCleanup(active.stop)
+
+    def write_runtime(self, generated_at="2999-01-01T00:00:00+00:00", checked_hours_ago=None):
+        inea.write_atomic(inea_auto.runtime_file(), {"generated_at": generated_at, "points": {}})
+        if checked_hours_ago is not None:
+            checked_at = datetime.now(timezone.utc) - timedelta(hours=checked_hours_ago)
+            inea.write_atomic(self.cache / inea.STATE_FILE_NAME, {"checked_at": checked_at.isoformat()})
+
+    def test_recent_check_skips_all_network(self):
+        self.write_runtime(checked_hours_ago=1)
+
+        with patch.object(inea, "fetch") as fetch, self.assertLogs(inea_auto.logger, "INFO"):
+            inea_auto.refresh_if_stale()
+
+        fetch.assert_not_called()
+
+    def test_old_check_runs_again_and_failure_only_logs(self):
+        self.write_runtime(checked_hours_ago=7)
+        before = inea_auto.runtime_file().read_bytes()
+
+        with patch.object(inea, "fetch", side_effect=inea.IneaError("fora do ar")) as fetch:
+            with self.assertLogs(inea_auto.logger, "WARNING") as logs:
+                inea_auto.refresh_if_stale()
+
+        fetch.assert_called_once()
+        self.assertIn("fora do ar", logs.output[0])
+        self.assertEqual(inea_auto.runtime_file().read_bytes(), before)
+
+    @skipUnless(pdfplumber, "pdfplumber not installed (requirements.txt)")
+    def test_success_is_remembered_and_the_tracked_file_is_untouched(self):
+        committed = inea.WATER_FILE_PATH.read_bytes()
+        responses = normal_responses()
+        with patch.object(inea, "fetch", fake_fetcher(responses)), patch.object(
+            inea_auto.django_timezone, "localdate", return_value=TODAY
+        ), patch.object(inea, "check_not_older"), self.assertLogs(inea_auto.logger, "INFO"):
+            inea_auto.refresh_if_stale()
+
+        self.assertTrue(inea_auto.checked_recently(datetime.now(timezone.utc)))
+        self.assertEqual(inea.WATER_FILE_PATH.read_bytes(), committed)
+
+    def test_starts_one_thread_per_process_and_does_not_wait(self):
+        release = threading.Event()
+        with patch.object(inea_auto, "refresh_if_stale", release.wait):
+            thread = inea_auto.start_background_refresh()
+            self.assertTrue(thread.is_alive())
+            self.assertIsNone(inea_auto.start_background_refresh())
+        release.set()
+        thread.join(5)
+
+    def test_demo_mode_env_switch_and_custom_file_turn_it_off(self):
+        for off in (
+            {"BLUETIDE_DATA_MODE": "demo"},
+            {"BLUETIDE_INEA_AUTO_REFRESH": False},
+            {"BLUETIDE_WATER_DATA_FILE": "/outro/agua.json"},
+        ):
+            with override_settings(**off):
+                self.assertIsNone(inea_auto.start_background_refresh(), off)
+
+    def test_only_the_server_process_reads_the_refreshed_copy(self):
+        self.write_runtime()
+        self.assertEqual(inea_auto.water_file(), str(inea.WATER_FILE_PATH))
+
+        with patch.object(inea_auto, "_active", True):
+            self.assertEqual(inea_auto.water_file(), str(inea_auto.runtime_file()))
+            self.write_runtime(generated_at="2000-01-01T00:00:00+00:00")
+            self.assertEqual(inea_auto.water_file(), str(inea.WATER_FILE_PATH))
+
+    def test_new_water_data_shows_while_marine_data_is_still_cached(self):
+        beach = BEACH_POINTS[0]
+        live = _Live()
+        water = _Water("propria")
+        service = ConditionsService(fixture_provider=water, live_provider=live)
+        with patch.dict(providers._LIVE_CACHE, clear=True):
+            service.get(beach)
+            water.status = "impropria"
+            second = service.get(beach)
+
+        self.assertEqual(second.water_status, "impropria")
+        self.assertEqual(live.calls, 1)
+
+
+class _Water:
+    def __init__(self, status):
+        self.status = status
+
+    def fetch(self, beach, now=None):
+        return Conditions(beach, self.status, now, "INEA", None, None, None, None, None, None, None, None, "fixture")
+
+
+class _Live:
+    calls = 0
+
+    def fetch_many(self, bases, now=None):
+        self.calls += 1
+        return [replace(base, origin="live") for base in bases]

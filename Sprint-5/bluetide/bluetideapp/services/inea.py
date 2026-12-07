@@ -7,6 +7,7 @@ import tempfile
 from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import quote, urljoin, urlparse
 from urllib.request import Request, urlopen
 
@@ -26,23 +27,42 @@ MIN_DATES = 10
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 POINTS_MAP_PATH = DATA_DIR / "inea_pontos.json"
 WATER_FILE_PATH = DATA_DIR / "agua_inea.json"
+STATE_FILE_NAME = "ultimo_sucesso.json"
+DOWNLOADS_FILE_NAME = "downloads.json"
 
 
 class IneaError(RuntimeError):
     pass
 
 
-def fetch(url: str, timeout: float = 30) -> bytes:
-    request = Request(quote(url, safe=":/%?=&"), headers={"User-Agent": USER_AGENT})
+def fetch(url: str, validators: dict | None = None, timeout: float = 30) -> bytes | None:
+    """Com validators (etag, last_modified) faz um pedido condicional e devolve None se o arquivo não mudou.
+
+    Numa resposta 200, validators passa a ter os valores novos.
+    """
+    headers = {"User-Agent": USER_AGENT}
+    if validators and validators.get("etag"):
+        headers["If-None-Match"] = validators["etag"]
+    if validators and validators.get("last_modified"):
+        headers["If-Modified-Since"] = validators["last_modified"]
+    request = Request(quote(url, safe=":/%?=&"), headers=headers)
     try:
         with urlopen(request, timeout=timeout) as response:
             if response.status != 200:
                 raise IneaError(f"INEA respondeu HTTP {response.status} em {url}")
             content = response.read(MAX_DOWNLOAD_BYTES + 1)
+            received = {"etag": response.headers.get("ETag"), "last_modified": response.headers.get("Last-Modified")}
+    except HTTPError as exc:
+        if exc.code == 304 and len(headers) > 1:
+            return None
+        raise IneaError(f"INEA respondeu HTTP {exc.code} em {url}") from exc
     except OSError as exc:
         raise IneaError(f"Falha ao baixar {url}: {exc}") from exc
     if len(content) > MAX_DOWNLOAD_BYTES:
         raise IneaError(f"Arquivo grande demais em {url}")
+    if validators is not None:
+        validators.clear()
+        validators.update({key: value for key, value in received.items() if value})
     return content
 
 
@@ -101,16 +121,24 @@ def discover_links(html: str, base: str = PAGE_URL) -> tuple[str, dict[int, str]
     return south[0]["bulletin"], south[0]["years"]
 
 
-def fetch_pdf(url: str, cache_dir: Path, fetcher=fetch) -> tuple[Path, str]:
-    """Baixa o PDF e guarda no cache pelo hash do conteúdo."""
-    content = fetcher(url)
+def fetch_pdf(url: str, cache_dir: Path, fetcher=fetch) -> Path:
+    """Devolve o PDF do cache (nomeado pelo hash), baixando só se o servidor disser que mudou."""
+    index_path = cache_dir / DOWNLOADS_FILE_NAME
+    index = read_previous(index_path)
+    entry = index.get(url, {})
+    cached = cache_dir / f"{entry.get('digest')}.pdf"
+    validators = {key: entry[key] for key in ("etag", "last_modified") if key in entry} if cached.exists() else {}
+    content = fetcher(url, validators)
+    if content is None:
+        return cached
     if not content.startswith(b"%PDF"):
         raise IneaError(f"{url} não devolveu um PDF")
     digest = hashlib.sha256(content).hexdigest()
     path = cache_dir / f"{digest}.pdf"
     if not path.exists():
         write_atomic_bytes(path, content)
-    return path, digest
+    write_atomic(index_path, {**index, url: {**validators, "digest": digest}})
+    return path
 
 
 def find_bulletin_url(html: str, marker: str) -> str:
@@ -224,6 +252,10 @@ def add_bulletin(points: dict, bulletin_date: date, statuses: dict) -> None:
             collections.append((bulletin_date, status))
 
 
+def _record_success(state: Path, key: str) -> None:
+    write_atomic(state, {"key": key, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+
+
 def generate(
     output: Path = WATER_FILE_PATH,
     pdf_path: Path | None = None,
@@ -234,6 +266,7 @@ def generate(
     today: date | None = None,
     fetcher=None,
     log=print,
+    previous_path: Path | None = None,
 ) -> dict | None:
     """Baixa os PDFs (ou usa os locais), valida e grava sem tocar no arquivo antigo se algo falhar.
 
@@ -258,18 +291,19 @@ def generate(
         elif today.month == 1 and year - 1 in years:
             source_url = years[year - 1]
             log(f"Histórico de {year} ainda não existe na página; plano B: {year - 1} mais o último boletim")
-            last_bulletin, _ = fetch_pdf(last_bulletin_url, cache_dir, fetcher)
+            last_bulletin = fetch_pdf(last_bulletin_url, cache_dir, fetcher)
         else:
             raise IneaError(f"Link do histórico de {year} não encontrado na página do INEA")
-        history, _ = fetch_pdf(source_url, cache_dir, fetcher)
+        history = fetch_pdf(source_url, cache_dir, fetcher)
         bulletins = [
-            fetch_pdf(_ensure_inea(find_bulletin_url(html, marker)), cache_dir, fetcher)[0]
+            fetch_pdf(_ensure_inea(find_bulletin_url(html, marker)), cache_dir, fetcher)
             for marker in BULLETIN_HREF_MARKERS
         ]
-        state = cache_dir / "ultimo_sucesso.json"
+        state = cache_dir / STATE_FILE_NAME
         downloaded = [history, *bulletins, *([last_bulletin] if last_bulletin else [])]
         key = "+".join(path.stem for path in downloaded) + f"@{today.isoformat()}"
         if not force and output.exists() and read_previous(state).get("key") == key:
+            _record_success(state, key)
             return None
     try:
         points = ler_historico(history)
@@ -283,10 +317,10 @@ def generate(
     check_dates(points, today)
     for bulletin_points in from_bulletins:
         points.update(bulletin_points)
-    previous = read_previous(output)
+    previous = read_previous(previous_path or output)
     payload = build_water_data(points, postos_map, source_url, today=today, previous=previous)
     check_not_older(payload, previous)
     write_atomic(output, payload)
     if state is not None:
-        write_atomic(state, {"key": key})
+        _record_success(state, key)
     return payload

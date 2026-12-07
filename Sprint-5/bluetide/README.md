@@ -45,7 +45,7 @@ The map, search, compare, details and FAQ stay public, so `BLUETIDE_DATA_MODE=de
 ## Data configuration
 
 `BLUETIDE_DATA_MODE` accepts `live` or `demo` and defaults to `live`.
-`live` shows real INEA water quality from `bluetideapp/data/agua_inea.json` plus Open-Meteo sea and weather.
+`live` shows real INEA water quality (refreshed by the server, starting from `bluetideapp/data/agua_inea.json`) plus Open-Meteo sea and weather.
 `demo` uses the deterministic fixture and is what the automated tests and the demo video use.
 `BLUETIDE_HTTP_TIMEOUT` is the bounded Open-Meteo timeout in seconds and defaults to `4.0`.
 `BLUETIDE_DATA_CACHE_SECONDS` controls the in-process live-data cache and defaults to `900`.
@@ -67,7 +67,8 @@ The INEA file stores the absolute `collected_on` date, so the age shown in the a
 INEA has no API, so `python manage.py atualizar_agua_inea` downloads PDFs from the INEA Rio de Janeiro page and rewrites `bluetideapp/data/agua_inea.json`.
 Zona Sul and Zona Sudoeste come from the yearly history PDF.
 Ilha do Governador, Ramos and Paquetá come from their latest weekly bulletin, because their yearly histories stop in June 2026, so their date is the bulletin date.
-It needs `pip install -r requirements-inea.txt` and keeps the previous file if anything fails.
+It keeps the previous file if anything fails.
+Running the command by hand is optional, because the server refreshes the data by itself (next section).
 `--pdf` reads a local history PDF, `--boletim` (repeatable) adds local bulletins and `--output` writes elsewhere.
 
 `bluetideapp/data/pontos_inea.json` lists the 61 points INEA currently publishes for the city of Rio de Janeiro.
@@ -89,10 +90,23 @@ On any failure it writes nothing, prints the reason and exits with status 1.
 If neither the PDF nor the day changed since the last success it exits 0 without rewriting, and `--force` rewrites anyway.
 In January, when the new-year history is not on the page yet, it uses the previous year's history plus the one-page "Último Boletim Divulgado" and logs "plano B".
 
+### Automatic refresh
+
+When the server starts (`runserver`, WSGI or ASGI), a background thread refreshes the water data without delaying startup.
+Tests, `migrate` and other management commands never do it, and neither does `BLUETIDE_DATA_MODE=demo`.
+If the last successful check is younger than `BLUETIDE_INEA_REFRESH_HOURS` (default `6`), it makes no request at all, even after a restart.
+Otherwise it downloads the INEA page (about 60 KB, the server sends no cache headers for it) and asks for each PDF only if it changed (`ETag` / `Last-Modified`), so an unchanged PDF is not downloaded again.
+The server writes its own copy in `.inea-cache/` (`BLUETIDE_INEA_CACHE_DIR`), ignored by git, and never rewrites the committed `agua_inea.json`.
+The app reads whichever of the two was generated last, and picks up new data without a restart.
+A failure only logs a warning and the previous data stays.
+`BLUETIDE_INEA_AUTO_REFRESH=false` turns it off, and so does pointing `BLUETIDE_WATER_DATA_FILE` somewhere else.
+The check runs once per start, so a server that stays up for days needs a restart or the scheduled command below.
+
 ### Scheduling
 
+This is only needed for a long-running server.
 INEA collects mostly on Wednesdays and publishes about a day later, so twice a day is enough.
-Each run makes 4 small requests (5 during the January fallback).
+Each run makes 4 small requests (5 during the January fallback), and unchanged PDFs are answered with "304 Not Modified".
 
 cron, at 10:00 and 17:00:
 
