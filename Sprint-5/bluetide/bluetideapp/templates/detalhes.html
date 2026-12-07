@@ -36,6 +36,42 @@
                 <div class="condition-tile"><span class="metric-label">Chuva em 24h</span><strong class="condition-value">{{ c.rain_24h|floatformat:1|default_if_none:"-" }} mm</strong><p class="small muted">Ar {{ c.air_temperature|floatformat:1|default_if_none:"-" }} °C</p></div>
             </div>
         </section>
+
+        <section class="card water-history" aria-labelledby="historico-inea" style="margin-top: 1rem;">
+            <div class="section-heading" style="margin-top: 0;">
+                <div>
+                    <p class="eyebrow">{% if c.water_point %}{{ c.water_point|capfirst }}{% else %}Ponto do INEA{% endif %}</p>
+                    <h2 id="historico-inea">Últimas coletas do INEA</h2>
+                </div>
+                {% if history.valid_count %}
+                <span class="badge badge-{% if history.proper_count == history.valid_count %}success{% elif history.proper_count == 0 %}danger{% else %}warning{% endif %}">{{ history.proper_count }} de {{ history.valid_count }} própria{{ history.valid_count|pluralize }}</span>
+                {% endif %}
+            </div>
+            {% if history.rows %}
+            {% if history.rows|length > 1 %}
+            <ol class="history-strip" aria-hidden="true">
+                {% for row in history.rows reversed %}<li class="history-dot history-dot-{{ row.tone }}" title="{{ row.date|date:'d/m' }}: {{ row.label }}"></li>{% endfor %}
+            </ol>
+            <p class="small muted history-strip-caption"><span>{{ history.oldest|date:"d/m" }}</span><span>{{ history.newest|date:"d/m" }}</span></p>
+            {% endif %}
+            {% if history.streak > 1 %}
+            <p class="history-summary">O ponto está <strong>{{ history.streak_status }}</strong> nas últimas {{ history.streak }} coletas válidas.</p>
+            {% elif history.valid_count > 1 %}
+            <p class="history-summary">A última coleta mudou o resultado em relação à anterior.</p>
+            {% endif %}
+            <ul class="history-list">
+                {% for row in history.rows %}
+                <li class="history-row">
+                    <span class="history-date"><strong>{{ row.date|date:"d/m/Y" }}</strong><span class="small muted">{{ row.weekday }} · {% if row.age_days == 0 %}hoje{% elif row.age_days == 1 %}há 1 dia{% else %}há {{ row.age_days }} dias{% endif %}</span></span>
+                    <span class="badge badge-{{ row.tone }}">{{ row.label }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <p class="small muted" style="margin: 0.9rem 0 0;">{% if c.beach.is_posto %}Resultado de cada coleta semanal do INEA no ponto mais próximo do posto.{% else %}Resultado das coletas do INEA neste ponto.{% endif %}{% if history.rows|length > 1 %} "Não realizada" é quando o INEA não conseguiu coletar naquele dia.{% else %} Só há um resultado publicado disponível para o app.{% endif %}</p>
+            {% else %}
+            <p class="muted" style="margin-bottom: 0;">Sem histórico de coletas do INEA para este ponto.{% if not is_demo %} Rode <code>python manage.py atualizar_agua_inea</code> para gerar o arquivo com as últimas coletas.{% endif %}</p>
+            {% endif %}
+        </section>
     </div>
 
     <aside class="card" aria-labelledby="recomendacao-ponto">
