@@ -7,66 +7,116 @@
     <div>
         <p class="eyebrow">Preferências pessoais</p>
         <h1>Seu jeito de ir à praia</h1>
-        <p>Essas escolhas ajudam o BlueTide a ordenar os pontos, sem esconder nenhuma condição relevante.</p>
+        <p>Essas escolhas ficam salvas na sua conta e ajudam o BlueTide a ordenar os pontos, sem esconder nenhuma condição relevante.</p>
     </div>
 </header>
 
-<div class="grid-2">
-    <section class="card profile-hero" aria-labelledby="perfil-pedro">
-        <div class="profile-avatar" aria-hidden="true">PS</div>
-        <div>
-            <h2 id="perfil-pedro">Pedro Santos</h2>
-            <p class="muted">23 anos, Rio de Janeiro</p>
-            <p class="small muted">{{ favorite_count }} favorito{{ favorite_count|pluralize }} e alertas de segurança ativos</p>
-        </div>
-    </section>
+<form method="post" class="profile-form" novalidate>
+    {% csrf_token %}
 
-    <section class="card" aria-labelledby="preferencia-mar">
-        <p class="eyebrow">Recomendação</p>
-        <h2 id="preferencia-mar">O que você procura hoje?</h2>
-        <div class="preference-pills" aria-label="Perfil de praia preferido">
-            {% for value, label in profiles.items %}
-            <a class="preference-pill {% if value == profile %}is-selected{% endif %}" href="{% url 'mapa_web' %}?perfil={{ value }}">{{ label }}</a>
-            {% endfor %}
-        </div>
-        <ul class="reason-list">
-            {% for label, text in priorities %}<li><strong>{{ label }}:</strong> {{ text }}</li>{% endfor %}
-        </ul>
-        <p class="small muted" style="margin: 1rem 0 0;">O perfil nunca deixa verde um ponto que a água, a chuva ou a maré deixaram amarelo ou vermelho.</p>
-    </section>
-</div>
+    {% if form.errors %}
+    <p class="form-error profile-form-error" role="alert">Não foi possível salvar. Confira os campos marcados abaixo.</p>
+    {% endif %}
 
-<div class="grid-2" style="margin-top: 1rem;">
-    <section class="card" aria-labelledby="configuracoes">
-        <h2 id="configuracoes">Configurações</h2>
-        <div class="settings-list">
-            <div class="settings-row">
-                <div><p>Usar minha localização</p><span class="small muted">Mostra primeiro os pontos mais próximos.</span></div>
-                <button class="switch" type="button" data-toggle aria-pressed="true" aria-label="Usar minha localização"></button>
+    <div class="grid-2">
+        <section class="card" aria-labelledby="dados-pessoais">
+            <div class="profile-hero">
+                <div class="profile-avatar" aria-hidden="true">{{ user.iniciais }}</div>
+                <div>
+                    <h2 id="dados-pessoais">{{ user.nome|default:user.username }}</h2>
+                    <p class="muted">{% if user.cidade %}{{ user.cidade }}{% if user.estado %}, {{ user.estado }}{% endif %}{% else %}Cidade não informada{% endif %}</p>
+                    <p class="small muted">{{ favorite_count }} favorito{{ favorite_count|pluralize }}{% if user.alertas_mudanca %} e alertas de mudança ativos{% endif %}</p>
+                </div>
             </div>
-            <div class="settings-row">
-                <div><p>Economia de dados</p><span class="small muted">Reduz atualizações em segundo plano.</span></div>
-                <button class="switch" type="button" data-toggle aria-pressed="true" aria-label="Ativar economia de dados"></button>
+            <div class="profile-fields">
+                <div class="profile-field">
+                    <label for="{{ form.nome.id_for_label }}">Nome</label>
+                    <input id="{{ form.nome.id_for_label }}" name="{{ form.nome.html_name }}" type="text" maxlength="150" autocomplete="name" value="{{ form.nome.value|default:'' }}"{% if form.nome.errors %} aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+                    {% if form.nome.errors %}<p class="field-error" id="erro-nome">{{ form.nome.errors.0 }}</p>{% endif %}
+                </div>
+                <div class="profile-field-row">
+                    <div class="profile-field">
+                        <label for="{{ form.cidade.id_for_label }}">Cidade</label>
+                        <input id="{{ form.cidade.id_for_label }}" name="{{ form.cidade.html_name }}" type="text" maxlength="100" autocomplete="address-level2" value="{{ form.cidade.value|default:'' }}">
+                    </div>
+                    <div class="profile-field profile-field-short">
+                        <label for="{{ form.estado.id_for_label }}">Estado</label>
+                        <input id="{{ form.estado.id_for_label }}" name="{{ form.estado.html_name }}" type="text" maxlength="2" autocomplete="address-level1" autocapitalize="characters" placeholder="RJ" value="{{ form.estado.value|default:'' }}"{% if form.estado.errors %} aria-invalid="true" aria-describedby="erro-estado"{% endif %}>
+                    </div>
+                </div>
+                {% if form.estado.errors %}<p class="field-error" id="erro-estado">{{ form.estado.errors.0 }}</p>{% endif %}
             </div>
-            <div class="settings-row">
-                <div><p>Alertas de mudança</p><span class="small muted">Avisa quando uma favorita perde a recomendação.</span></div>
-                <button class="switch" type="button" data-toggle aria-pressed="true" aria-label="Ativar alertas de mudança"></button>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="card" aria-labelledby="deslocamento">
-        <p class="eyebrow">Deslocamento</p>
-        <h2 id="deslocamento">Como você vai?</h2>
-        <div class="preference-pills">
-            <span class="preference-pill">A pé</span>
-            <span class="preference-pill is-selected">Bicicleta</span>
-            <span class="preference-pill">Metrô ou ônibus</span>
-            <span class="preference-pill">Carro</span>
-        </div>
-        <p class="small muted" style="margin: 1rem 0 0;">Região padrão: Ipanema, Rio de Janeiro.</p>
-    </section>
-</div>
+        <section class="card" aria-labelledby="preferencia-mar">
+            <p class="eyebrow">Recomendação</p>
+            <h2 id="preferencia-mar">O que você procura na praia?</h2>
+            <fieldset class="preference-pills">
+                <legend class="visually-hidden">Perfil de praia preferido</legend>
+                {% for choice in form.perfil_praia %}
+                <label class="preference-pill">
+                    <input class="visually-hidden" type="radio" name="{{ choice.data.name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %}>
+                    {{ choice.choice_label }}
+                </label>
+                {% endfor %}
+            </fieldset>
+            <ul class="reason-list">
+                {% for label, text in priorities %}<li><strong>{{ label }}:</strong> {{ text }}</li>{% endfor %}
+            </ul>
+            <p class="small muted" style="margin: 1rem 0 0;">O mapa, a busca e a comparação abrem com esse perfil. O perfil nunca deixa verde um ponto que a água, a chuva ou a maré deixaram amarelo ou vermelho.</p>
+        </section>
+    </div>
+
+    <div class="grid-2" style="margin-top: 1rem;">
+        <section class="card" aria-labelledby="configuracoes">
+            <h2 id="configuracoes">Configurações</h2>
+            <div class="settings-list">
+                <label class="settings-row" for="{{ form.usar_localizacao_celular.id_for_label }}">
+                    <div><p>Usar minha localização</p><span class="small muted">Mostra primeiro os pontos mais próximos.</span></div>
+                    <input class="switch" type="checkbox" role="switch" id="{{ form.usar_localizacao_celular.id_for_label }}" name="{{ form.usar_localizacao_celular.html_name }}"{% if form.usar_localizacao_celular.value %} checked{% endif %}>
+                </label>
+                <label class="settings-row" for="{{ form.economia_dados.id_for_label }}">
+                    <div><p>Economia de dados</p><span class="small muted">Reduz atualizações em segundo plano.</span></div>
+                    <input class="switch" type="checkbox" role="switch" id="{{ form.economia_dados.id_for_label }}" name="{{ form.economia_dados.html_name }}"{% if form.economia_dados.value %} checked{% endif %}>
+                </label>
+                <label class="settings-row" for="{{ form.alertas_mudanca.id_for_label }}">
+                    <div><p>Alertas de mudança</p><span class="small muted">Avisa quando uma favorita perde a recomendação.</span></div>
+                    <input class="switch" type="checkbox" role="switch" id="{{ form.alertas_mudanca.id_for_label }}" name="{{ form.alertas_mudanca.html_name }}"{% if form.alertas_mudanca.value %} checked{% endif %}>
+                </label>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="deslocamento">
+            <p class="eyebrow">Deslocamento</p>
+            <h2 id="deslocamento">Como você vai?</h2>
+            <fieldset class="preference-pills">
+                <legend class="visually-hidden">Meio de transporte preferido</legend>
+                {% for choice in form.meio_transporte_preferido %}
+                <label class="preference-pill">
+                    <input class="visually-hidden" type="radio" name="{{ choice.data.name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %}>
+                    {{ choice.choice_label }}
+                </label>
+                {% endfor %}
+            </fieldset>
+            <h3 class="profile-subheading">Região padrão do mapa</h3>
+            <fieldset class="preference-pills">
+                <legend class="visually-hidden">Região padrão do mapa</legend>
+                {% for choice in form.regiao_padrao %}
+                <label class="preference-pill">
+                    <input class="visually-hidden" type="radio" name="{{ choice.data.name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %}>
+                    {{ choice.choice_label }}
+                </label>
+                {% endfor %}
+            </fieldset>
+            <p class="small muted" style="margin: 1rem 0 0;">O mapa e a comparação abrem nessa região.</p>
+        </section>
+    </div>
+
+    <div class="profile-actions">
+        <button class="button" type="submit">Salvar preferências</button>
+        <a class="button-quiet" href="{% url 'perfil' %}">Descartar alterações</a>
+    </div>
+</form>
 
 <div class="grid-2" style="margin-top: 1rem;">
     <a class="card link-card" href="{% url 'alertas' %}">
@@ -78,4 +128,8 @@
         <span aria-hidden="true">→</span>
     </a>
 </div>
+
+{% for message in messages %}
+<div class="toast" role="status"><p>{{ message }}</p></div>
+{% endfor %}
 {% endblock %}

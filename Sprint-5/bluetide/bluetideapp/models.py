@@ -5,19 +5,51 @@ from django.db import models
 
 
 class Usuario(AbstractUser):
+    PERFIL_PRAIA_CHOICES = [
+        ("tranquilo", "Banho tranquilo"),
+        ("surf", "Surf iniciante"),
+        ("neutro", "Sem preferência"),
+    ]
+    TRANSPORTE_CHOICES = [
+        ("a_pe", "A pé"),
+        ("bicicleta", "Bicicleta"),
+        ("transporte_publico", "Metrô ou ônibus"),
+        ("carro", "Carro"),
+    ]
+    REGIAO_CHOICES = [
+        ("ipanema", "Ipanema"),
+        ("zona-sul", "Zona Sul"),
+        ("baia", "Urca a Glória"),
+        ("oeste", "Barra e Zona Oeste"),
+        ("ilha", "Ilha do Governador e Ramos"),
+        ("paqueta", "Paquetá"),
+        ("todos", "Todos"),
+    ]
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     nome = models.CharField(max_length=150)
     email = models.EmailField(unique=True)
     cidade = models.CharField(max_length=100, blank=True)
     estado = models.CharField(max_length=2, blank=True)
-    meio_transporte_preferido = models.CharField(max_length=50, blank=True)
+    meio_transporte_preferido = models.CharField(max_length=50, blank=True, choices=TRANSPORTE_CHOICES)
     latitude_padrao = models.FloatField(null=True, blank=True)
     longitude_padrao = models.FloatField(null=True, blank=True)
     usar_localizacao_celular = models.BooleanField(default=False)
+    perfil_praia = models.CharField(max_length=20, choices=PERFIL_PRAIA_CHOICES, default="tranquilo")
+    regiao_padrao = models.CharField(max_length=20, choices=REGIAO_CHOICES, default="ipanema")
+    economia_dados = models.BooleanField(default=False)
+    alertas_mudanca = models.BooleanField(default=True)
     data_criacao = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.nome or self.username
+
+    @property
+    def iniciais(self):
+        partes = (self.nome or self.username).split()
+        if len(partes) >= 2:
+            return (partes[0][0] + partes[-1][0]).upper()
+        return partes[0][:2].upper() if partes else "?"
 
 
 class Praia(models.Model):
