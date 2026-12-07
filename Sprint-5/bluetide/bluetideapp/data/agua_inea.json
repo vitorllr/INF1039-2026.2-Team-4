@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T12:50:26+00:00",
+  "generated_at": "2026-12-07T14:00:17+00:00",
   "source_url": "https://www.inea.rj.gov.br/wp-content/uploads/2026/12/barra_e_zona_sul_historico-1.pdf",
   "points": {
     "ipanema-posto-7": {
@@ -9,6 +9,40 @@
         "inea_point": "AR000",
         "inea_location": "Canto esquerdo da praia",
         "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ],
         "distance_m": 114
       }
     },
@@ -19,6 +53,40 @@
         "inea_point": "IP006",
         "inea_location": "Em frente à Rua Joana Angélica",
         "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ],
         "distance_m": 479
       }
     },
@@ -29,6 +97,40 @@
         "inea_point": "IP006",
         "inea_location": "Em frente à Rua Joana Angélica",
         "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ],
         "distance_m": 43
       }
     },
@@ -39,6 +141,40 @@
         "inea_point": "IP010",
         "inea_location": "Em frente à Rua Garcia D'Ávila",
         "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ],
         "distance_m": 227
       }
     },
@@ -49,6 +185,40 @@
         "inea_point": "LB003",
         "inea_location": "Em frente à Rua Afrânio de Melo Franco",
         "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ],
         "distance_m": 318
       }
     },
@@ -58,7 +228,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BG000",
         "inea_location": "Em frente à Escola Ana Neri",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-gm000": {
@@ -67,7 +271,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "GM000",
         "inea_location": "Canto direito da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-gm001": {
@@ -76,7 +314,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "GM001",
         "inea_location": "Centro da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-pn000": {
@@ -85,7 +357,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "PN000",
         "inea_location": "Centro da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-ps001": {
@@ -94,7 +400,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "PS001",
         "inea_location": "Em frente ao canal de Sernambetiba",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-ps000": {
@@ -103,7 +443,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "PS000",
         "inea_location": "Em frente ao nº 6.287 da Estrada do Pontal",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bd000": {
@@ -112,7 +486,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD000",
         "inea_location": "Em frente à Rua Manuel Jorge Lydia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-bd002": {
@@ -121,7 +529,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD002",
         "inea_location": "Canto direito da Reserva Biológica de Marapendi",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-bd003": {
@@ -130,7 +572,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD003",
         "inea_location": "Canto esquerdo da Reserva Biológica de Marapendi",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-bd011": {
@@ -139,7 +615,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD011",
         "inea_location": "Em frente ao salão de eventos",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-bd005": {
@@ -148,7 +658,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD005",
         "inea_location": "Em frente à Avenida Ayrton Senna",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-bd007": {
@@ -157,7 +701,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD007",
         "inea_location": "Em frente ao Riviera Country Club",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-bd009": {
@@ -166,7 +744,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD009",
         "inea_location": "Em frente ao 2º GMAR (Bombeiros)",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bd010": {
@@ -175,7 +787,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BD010",
         "inea_location": "Quebra-Mar - Em frente à Rua Sargento João de Faria",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-jt000": {
@@ -184,7 +830,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "JT000",
         "inea_location": "Centro da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "nao_realizada"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "nao_realizada"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "nao_realizada"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "nao_realizada"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "nao_realizada"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-pp010": {
@@ -193,7 +873,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "PP010",
         "inea_location": "Em frente à Avenida Princesa Diana de Galles",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-gv001": {
@@ -202,7 +916,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "GV001",
         "inea_location": "Em frente ao nº 220 da Avenida Prefeito Mendes de Morais",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-gv002": {
@@ -211,7 +959,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "GV002",
         "inea_location": "Canto esquerdo da praia, próximo ao costão rochoso",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-vd000": {
@@ -220,7 +1002,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "VD000",
         "inea_location": "Centro da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-lb000": {
@@ -229,7 +1045,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "LB000",
         "inea_location": "Em frente à Rua Rita Ludolf",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-lb001": {
@@ -238,7 +1088,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "LB001",
         "inea_location": "Em frente à Rua Bartolomeu Mitre",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-ip003": {
@@ -247,7 +1131,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "IP003",
         "inea_location": "Em frente à Rua Paul Redefern",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-pd000": {
@@ -256,7 +1174,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "PD000",
         "inea_location": "Centro da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-cp100": {
@@ -265,7 +1217,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "CP100",
         "inea_location": "Em frente à Rua Francisco Otaviano",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-cp004": {
@@ -274,7 +1260,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "CP004",
         "inea_location": "Em frente à Rua Souza Lima",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-cp005": {
@@ -283,7 +1303,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "CP005",
         "inea_location": "Em frente à Rua Santa Clara",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-cp008": {
@@ -292,7 +1346,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "CP008",
         "inea_location": "Em frente à Rua República do Peru",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-lm002": {
@@ -301,7 +1389,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "LM002",
         "inea_location": "Em frente à Rua Aurelino Leal",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-vr000": {
@@ -310,7 +1432,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "VR000",
         "inea_location": "Centro da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-ur000": {
@@ -319,7 +1475,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "UR000",
         "inea_location": "Centro da praia",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bt000": {
@@ -328,7 +1518,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BT000",
         "inea_location": "Em frente à Rua Marquês de Olinda",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bt001": {
@@ -337,7 +1561,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "BT001",
         "inea_location": "Em frente à comporta de Botafogo",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-fl000": {
@@ -346,7 +1604,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "FL000",
         "inea_location": "Foz do rio Carioca",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-fl004": {
@@ -355,7 +1647,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "FL004",
         "inea_location": "Em frente à Rua Corrêa Dutra",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "propria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-fl008": {
@@ -364,7 +1690,41 @@
         "collected_on": "2026-12-02",
         "inea_point": "FL008",
         "inea_location": "Ao lado da Marina da Glória",
-        "source": "INEA, coleta de 02/12/2026"
+        "source": "INEA, coleta de 02/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-02",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-30",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-26",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-23",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-18",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-11",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-09",
+            "status": "impropria"
+          },
+          {
+            "collected_on": "2026-11-05",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-gl0001": {
@@ -373,7 +1733,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "GL0001",
         "inea_location": "Em frente à Estrada do Galeão, ao lado direito da Ponte Velha",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-sb0000": {
@@ -382,7 +1748,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "SB0000",
         "inea_location": "Centro da praia",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-jg0000": {
@@ -391,7 +1763,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "JG0000",
         "inea_location": "Centro da praia, próximo ao Iate Clube Jardim Guanabara",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bc0001": {
@@ -400,7 +1778,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "BC0001",
         "inea_location": "Em frente à Rua Uçá",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bc0003": {
@@ -409,7 +1793,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "BC0003",
         "inea_location": "Em frente à Rua Henrique Lacombe",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-rb0000": {
@@ -418,7 +1808,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "RB0000",
         "inea_location": "Em frente à Rua da Ribeira nº 67",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-en0000": {
@@ -427,7 +1823,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "EN0000",
         "inea_location": "Em frente à Rua da Engenhoca nº 151",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-pt0000": {
@@ -436,7 +1838,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "PT0000",
         "inea_location": "Em frente à Praia da Pitangueira nº 111",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bn0000": {
@@ -445,7 +1853,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "BN0000",
         "inea_location": "Em frente à Rua Ambaiatinga",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-bp0000": {
@@ -454,7 +1868,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "BP0000",
         "inea_location": "Em frente à Rua Sebastião Sampaio",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-gb0001": {
@@ -463,7 +1883,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "GB0001",
         "inea_location": "Em frente à Rua Bojuru",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-pl0000": {
@@ -472,7 +1898,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "PL0000",
         "inea_location": "Centro da praia",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-rm0000": {
@@ -481,7 +1913,13 @@
         "collected_on": "2026-11-25",
         "inea_point": "RM0000",
         "inea_location": "Em frente ao C.A. Sales de Oliveira, próximo à Rua Gérson Ferreira",
-        "source": "INEA, boletim de 25/11/2026"
+        "source": "INEA, boletim de 25/11/2026",
+        "history": [
+          {
+            "collected_on": "2026-11-25",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-iu0000": {
@@ -490,7 +1928,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "IU0000",
         "inea_location": "Em frente à Rua Frei Leopoldo",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-rr0000": {
@@ -499,7 +1943,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "RR0000",
         "inea_location": "À esquerda do Farol de Paquetá",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-gs0000": {
@@ -508,7 +1958,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "GS0000",
         "inea_location": "Em frente à Igreja Matriz de Paquetá",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-tm0000": {
@@ -517,7 +1973,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "TM0000",
         "inea_location": "À esquerda da Ladeira do Vicente",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-ct0000": {
@@ -526,7 +1988,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "CT0000",
         "inea_location": "Em frente à Travessa Dois Irmãos nº 195",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "impropria"
+          }
+        ]
       }
     },
     "inea-cs0000": {
@@ -535,7 +2003,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "CS0000",
         "inea_location": "Em frente à Rua Feliciana Borges",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-mr0000": {
@@ -544,7 +2018,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "MR0000",
         "inea_location": "Em frente ao Corpo de Bombeiros da Rua Dona Polucena",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-jb0000": {
@@ -553,7 +2033,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "JB0000",
         "inea_location": "Em frente à ETE Paquetá da CEDAE",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "propria"
+          }
+        ]
       }
     },
     "inea-dm0000": {
@@ -562,7 +2048,13 @@
         "collected_on": "2026-12-01",
         "inea_point": "DM0000",
         "inea_location": "Centro da praia, no Parque Darke de Mattos",
-        "source": "INEA, boletim de 01/12/2026"
+        "source": "INEA, boletim de 01/12/2026",
+        "history": [
+          {
+            "collected_on": "2026-12-01",
+            "status": "propria"
+          }
+        ]
       }
     }
   }

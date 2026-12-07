@@ -7,25 +7,54 @@
     <div>
         <p class="eyebrow">Acompanhar mudanças</p>
         <h1>Alertas</h1>
-        <p>Escolha quais mudanças merecem interromper seu dia. Alertas não substituem a orientação dos salva-vidas.</p>
+        <p>Mensagens geradas a partir das coletas do INEA e da chuva das últimas 24 horas. Alertas não substituem a orientação dos salva-vidas.</p>
     </div>
 </header>
 
+{% include "_data_notice.html" %}
+
+<section aria-labelledby="alertas-agora">
+    <div class="section-heading"><h2 id="alertas-agora">Alertas agora</h2><p>{{ alerts|length }} mensage{{ alerts|length|pluralize:"m,ns" }}</p></div>
+    <div class="alert-feed" data-alert-feed>
+        {% for alert in alerts %}
+        <article class="card history-card history-card-{{ alert.tone }}" data-alert-category="{{ alert.category }}">
+            <div class="alert-meta">
+                <span class="badge badge-{{ alert.tone }}">{{ alert.badge }}</span>
+                <span class="small muted">{% if alert.category == "agua" %}Água · INEA{% else %}Chuva{% endif %}</span>
+            </div>
+            <h3>{{ alert.title }}</h3>
+            <p class="muted">{{ alert.message }}</p>
+            <div class="alert-foot">
+                <p class="small muted">{{ alert.when }}</p>
+                {% if alert.links %}
+                {% if alert.links|length > 6 %}
+                <details class="small alert-more">
+                    <summary>Ver os {{ alert.links|length }} pontos</summary>
+                    <p class="alert-links">{% for label, slug in alert.links %}<a href="{% url 'detalhes_praia' slug %}?perfil={{ profile }}">{{ label }}</a>{% endfor %}</p>
+                </details>
+                {% else %}
+                <p class="small alert-links">{% for label, slug in alert.links %}<a href="{% url 'detalhes_praia' slug %}?perfil={{ profile }}">{{ label }}</a>{% endfor %}</p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <p class="muted">Nenhum alerta no momento.</p>
+        {% endfor %}
+        <p class="muted alert-feed-empty" data-alert-empty hidden>Todos os tipos de alerta estão desligados.</p>
+    </div>
+</section>
+
 <section aria-labelledby="meus-alertas">
-    <div class="section-heading"><h2 id="meus-alertas">Meus alertas</h2><p>3 ativos</p></div>
+    <div class="section-heading"><h2 id="meus-alertas">Meus alertas</h2><p>Desligar um tipo esconde as mensagens dele acima</p></div>
     <div class="grid-2">
-        <article class="card alert-card"><div><h3>Qualidade da água nas favoritas</h3><p class="small muted">Notifica quando um ponto fica impróprio ou sem boletim recente.</p></div><button class="switch" type="button" data-toggle aria-pressed="true" aria-label="Ativar qualidade da água nas favoritas"></button></article>
+        <article class="card alert-card"><div><h3>Qualidade da água (INEA)</h3><p class="small muted">Quando um ponto fica impróprio, volta a ficar próprio ou fica sem coleta recente.</p></div><button class="switch" type="button" data-toggle data-alert-toggle="agua" aria-pressed="true" aria-label="Ativar alertas de qualidade da água"></button></article>
+        <article class="card alert-card"><div><h3>Chuva</h3><p class="small muted">Quando a chuva das últimas 24 h pode ter deixado a coleta do INEA desatualizada.</p></div><button class="switch" type="button" data-toggle data-alert-toggle="chuva" aria-pressed="true" aria-label="Ativar alertas de chuva"></button></article>
         <article class="card alert-card"><div><h3>Ressaca e bandeira vermelha</h3><p class="small muted">Prioridade alta para toda a orla oceânica.</p></div><button class="switch" type="button" data-toggle aria-pressed="true" aria-label="Ativar alerta de ressaca"></button></article>
-        <article class="card alert-card"><div><h3>Aviso depois de chuva intensa</h3><p class="small muted">Lembra que uma coleta anterior à chuva pode não refletir o momento.</p></div><button class="switch" type="button" data-toggle aria-pressed="true" aria-label="Ativar aviso depois de chuva intensa"></button></article>
+        
         <article class="card alert-card"><div><h3>Resumo de fim de semana</h3><p class="small muted">Sábados e domingos às 8h.</p></div><button class="switch" type="button" data-toggle aria-pressed="false" aria-label="Ativar resumo de fim de semana"></button></article>
     </div>
 </section>
 
-<section aria-labelledby="historico-alertas">
-    <div class="section-heading"><h2 id="historico-alertas">Histórico</h2><button class="button-quiet" type="button">Marcar como lidos</button></div>
-    <div class="grid-2">
-        <article class="card history-card"><span class="badge badge-warning">Atenção sanitária</span><h3 style="margin-top: 0.8rem;">Chuva alterou a leitura do Posto 8</h3><p class="muted">A recomendação foi suspensa até haver dados mínimos atualizados.</p><p class="small muted" style="margin-bottom: 0;">Ontem, 16h40</p></article>
-        <article class="card history-card"><span class="badge badge-success">Dados atualizados</span><h3 style="margin-top: 0.8rem;">Novo boletim para o Posto 9</h3><p class="muted">O ponto voltou a ter condições suficientes para comparação.</p><p class="small muted" style="margin-bottom: 0;">Sexta, 8h30</p></article>
-    </div>
-</section>
+
 {% endblock %}

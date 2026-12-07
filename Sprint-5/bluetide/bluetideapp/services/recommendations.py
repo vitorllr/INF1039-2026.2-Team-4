@@ -188,6 +188,9 @@ def _classify_rain(conditions, now):
     return "baixa"
 
 
+classify_rain = _classify_rain
+
+
 def _confidence(conditions, water, rain):
     if water == "sem_dado" or rain == "indisponivel":
         return "baixa"

@@ -19,6 +19,7 @@ HISTORY_HREF_MARKER = "barra_e_zona_sul_historico"
 # O histórico anual dessas áreas para em junho, então a leitura vem do último boletim.
 BULLETIN_HREF_MARKERS = ("Ilha-do-Governador", "Paqueta")
 MIN_POINTS = 30
+HISTORY_SIZE = 8
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 POINTS_MAP_PATH = DATA_DIR / "inea_pontos.json"
 WATER_FILE_PATH = DATA_DIR / "agua_inea.json"
@@ -66,6 +67,11 @@ def latest_valid(collections):
     return None, None
 
 
+def recent_history(collections, size=HISTORY_SIZE):
+    recentes = list(reversed(collections))[:size]
+    return [{"collected_on": collected_on.isoformat(), "status": status} for collected_on, status in recentes]
+
+
 def build_water_data(points: dict, postos_map: dict, source_url: str, now: datetime | None = None) -> dict:
     if len(points) < MIN_POINTS:
         raise IneaError(f"Só {len(points)} pontos lidos do PDF; o layout mudou?")
@@ -89,6 +95,7 @@ def build_water_data(points: dict, postos_map: dict, source_url: str, now: datet
             "inea_point": code,
             "inea_location": points[code].get("localizacao") or locations[code],
             "source": f"INEA, {reference} de {collected_on:%d/%m/%Y}",
+            "history": recent_history(points[code]["coletas"]),
         }
         if "distancia_m" in spec:
             water["distance_m"] = spec["distancia_m"]
