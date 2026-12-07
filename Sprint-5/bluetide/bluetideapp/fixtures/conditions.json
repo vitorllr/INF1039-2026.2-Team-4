@@ -19,6 +19,234 @@
     "ipanema-posto-11": {
       "water": {"status": "impropria", "age_hours": 22, "source": "Boletim de demonstração INEA", "history": [{"age_days": 1, "status": "impropria"}, {"age_days": 8, "status": "impropria"}, {"age_days": 15, "status": "propria"}, {"age_days": 22, "status": "impropria"}, {"age_days": 29, "status": "impropria"}]},
       "marine": {"age_minutes": 28, "wave_height": 0.7, "wave_period": 7, "sea_temperature": 22.8, "sea_level": 0.4, "air_temperature": 27.0, "rain_24h": 0.4, "wind_speed": null, "rain_1h": 0.0, "rain_quality": "observada", "high_tide": false}
+    },
+    "inea-bg000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BG000", "inea_location": "Em frente à Escola Ana Neri"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-gm000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "GM000", "inea_location": "Canto direito da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-gm001": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "GM001", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-pn000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "PN000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-ps001": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "PS001", "inea_location": "Em frente ao canal de Sernambetiba"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-ps000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "PS000", "inea_location": "Em frente ao nº 6.287 da Estrada do Pontal"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD000", "inea_location": "Em frente à Rua Manuel Jorge Lydia"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd002": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD002", "inea_location": "Canto direito da Reserva Biológica de Marapendi"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd003": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD003", "inea_location": "Canto esquerdo da Reserva Biológica de Marapendi"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd011": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD011", "inea_location": "Em frente ao salão de eventos"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd005": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD005", "inea_location": "Em frente à Avenida Ayrton Senna"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd007": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD007", "inea_location": "Em frente ao Riviera Country Club"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd009": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD009", "inea_location": "Em frente ao 2º GMAR (Bombeiros)"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bd010": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BD010", "inea_location": "Quebra-Mar, em frente à Rua Sargento João de Faria"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-jt000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "JT000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-pp010": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "PP010", "inea_location": "Em frente à Avenida Princesa Diana de Galles"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-gv001": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "GV001", "inea_location": "Em frente ao nº 220 da Avenida Prefeito Mendes de Morais"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-gv002": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "GV002", "inea_location": "Canto esquerdo da praia, próximo ao costão rochoso"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-vd000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "VD000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-lb000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "LB000", "inea_location": "Em frente à Rua Rita Ludolf"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-lb001": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "LB001", "inea_location": "Em frente à Rua Bartolomeu Mitre"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-ip003": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "IP003", "inea_location": "Em frente à Rua Paul Redfern"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-pd000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "PD000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-cp100": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "CP100", "inea_location": "Em frente à Rua Francisco Otaviano"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-cp004": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "CP004", "inea_location": "Em frente à Rua Souza Lima"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-cp005": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "CP005", "inea_location": "Em frente à Rua Santa Clara"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-cp008": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "CP008", "inea_location": "Em frente à Rua República do Peru"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-lm002": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "LM002", "inea_location": "Em frente à Rua Aurelino Leal"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-vr000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "VR000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-ur000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "UR000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bt000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BT000", "inea_location": "Em frente à Rua Marquês de Olinda"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bt001": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BT001", "inea_location": "Em frente à comporta de Botafogo"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-fl000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "FL000", "inea_location": "Foz do rio Carioca"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-fl004": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "FL004", "inea_location": "Em frente à Rua Corrêa Dutra"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-fl008": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "FL008", "inea_location": "Ao lado da Marina da Glória"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-gl0001": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "GL0001", "inea_location": "Em frente à Estrada do Galeão, ao lado direito da Ponte Velha"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-sb0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "SB0000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-jg0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "JG0000", "inea_location": "Centro da praia, próximo ao Iate Clube Jardim Guanabara"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bc0001": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BC0001", "inea_location": "Em frente à Rua Uçá"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bc0003": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BC0003", "inea_location": "Em frente à Rua Henrique Lacombe"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-rb0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "RB0000", "inea_location": "Em frente à Rua da Ribeira nº 67"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-en0000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "EN0000", "inea_location": "Em frente à Rua da Engenhoca nº 151"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-pt0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "PT0000", "inea_location": "Em frente à Praia da Pitangueira nº 111"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bn0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BN0000", "inea_location": "Em frente à Rua Ambaiatinga"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-bp0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "BP0000", "inea_location": "Em frente à Rua Sebastião Sampaio"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-gb0001": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "GB0001", "inea_location": "Em frente à Rua Bojuru"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-pl0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "PL0000", "inea_location": "Centro da praia"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-rm0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "RM0000", "inea_location": "Em frente ao C.A. Sales de Oliveira, próximo à Rua Gérson Ferreira"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-iu0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "IU0000", "inea_location": "Em frente à Rua Frei Leopoldo"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-rr0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "RR0000", "inea_location": "À esquerda do Farol de Paquetá"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-gs0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "GS0000", "inea_location": "Em frente à Igreja Matriz de Paquetá"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-tm0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "TM0000", "inea_location": "À esquerda da Ladeira do Vicente"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-ct0000": {
+      "water": {"status": "impropria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "CT0000", "inea_location": "Em frente à Travessa Dois Irmãos nº 195"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-cs0000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "CS0000", "inea_location": "Em frente à Rua Feliciana Borges"},
+      "marine": {"age_minutes": 30, "wave_height": 0.9, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-mr0000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "MR0000", "inea_location": "Em frente ao Corpo de Bombeiros da Rua Dona Polucena"},
+      "marine": {"age_minutes": 30, "wave_height": 1.1, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 11.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-jb0000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "JB0000", "inea_location": "Em frente à ETE Paquetá da CEDAE"},
+      "marine": {"age_minutes": 30, "wave_height": 1.4, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 14.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
+    },
+    "inea-dm0000": {
+      "water": {"status": "propria", "age_hours": 24, "source": "Boletim de demonstração INEA", "inea_point": "DM0000", "inea_location": "Centro da praia, no Parque Darke de Mattos"},
+      "marine": {"age_minutes": 30, "wave_height": 0.7, "wave_period": 8, "sea_temperature": 23.0, "sea_level": 0.5, "air_temperature": 27.0, "rain_24h": 0.6, "wind_speed": 17.0, "rain_1h": 0.0, "rain_quality": "modelada", "high_tide": false}
     }
   }
 }

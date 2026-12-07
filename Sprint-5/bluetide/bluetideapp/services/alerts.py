@@ -1,5 +1,6 @@
 from django.utils import timezone
 
+from .catalog import REGIONS
 from .recommendations import (
     RAIN_1H_HEAVY_MM,
     RAIN_24H_HEAVY_MM,
@@ -11,6 +12,7 @@ VALID_STATUSES = ("propria", "impropria")
 
 TONE_ORDER = {"danger": 0, "warning": 1, "neutral": 2, "success": 3}
 RAIN_ORDER = {"forte": 0, "moderada": 1, "baixa": 2, "indisponivel": 3}
+MAX_NAMES_IN_TITLE = 3
 
 
 def build_alerts(items, water_notice, now):
@@ -59,9 +61,14 @@ def _water_alerts(items):
     alerts = []
     for event, beaches in groups.items():
         kind = event[0]
-        names = _join([beach.posto for beach in beaches])
+        names = _names(beaches)
         plural = len(beaches) > 1
-        links = [(beach.posto, beach.slug) for beach in beaches]
+        links = [(_label(beach), beach.slug) for beach in beaches]
+        only_postos = all(beach.is_posto for beach in beaches)
+        source = "O ponto do INEA mais próximo" if only_postos else "O INEA"
+        noun = ("esses postos" if plural else "esse posto") if only_postos else (
+            "esses pontos" if plural else "esse ponto"
+        )
 
         if kind == "piorou":
             _, day, previous = event
@@ -87,7 +94,7 @@ def _water_alerts(items):
             alerts.append(_alert(
                 "agua", "danger", "Água imprópria",
                 f"{names} {'seguem impróprios' if plural else 'segue impróprio'}",
-                f"O ponto do INEA mais próximo deu água imprópria {sequence}. Evite o banho de mar.",
+                f"{source} deu água imprópria {sequence}. Evite o banho de mar.",
                 f"Coleta do INEA de {day:%d/%m/%Y}", links,
             ))
         elif kind == "segue_propria":
@@ -96,7 +103,7 @@ def _water_alerts(items):
             alerts.append(_alert(
                 "agua", "success", "Água própria",
                 f"{names} {'seguem próprios' if plural else 'segue próprio'}",
-                f"O ponto do INEA mais próximo deu água própria {sequence}. "
+                f"{source} deu água própria {sequence}. "
                 "Confira a chuva antes de entrar no mar.",
                 f"Coleta do INEA de {day:%d/%m/%Y}", links,
             ))
@@ -105,7 +112,7 @@ def _water_alerts(items):
                 "agua", "neutral", "Sem boletim",
                 f"{names} sem coleta do INEA",
                 "Não há resultado de coleta do INEA para "
-                f"{'esses postos' if plural else 'esse posto'}. A recomendação fica com confiança baixa.",
+                f"{noun}. A recomendação fica com confiança baixa.",
                 "Arquivo do INEA", links,
             ))
     return alerts
@@ -115,20 +122,21 @@ def _freshness_alerts(water_notice):
     if not water_notice or not water_notice.get("oldest"):
         return []
     oldest = water_notice["oldest"]
+    where = f" em {water_notice['regions']}" if water_notice.get("regions") else ""
     if water_notice["level"] == "expired":
         return [_alert(
             "agua", "warning", "Coleta vencida",
-            "Coleta do INEA vencida",
-            f"A última coleta é de {oldest:%d/%m}, há {water_notice['age_days']} dias, "
+            f"Coleta do INEA vencida{where}",
+            f"A coleta mais antiga é de {oldest:%d/%m}, há {water_notice['age_days']} dias, "
             f"acima do limite de {water_notice['max_days']} dias. A água fica sem dado.",
             f"Coleta do INEA de {oldest:%d/%m/%Y}", [],
         )]
     if water_notice["level"] == "old":
         return [_alert(
             "agua", "warning", "Coleta antiga",
-            "Coleta do INEA desatualizada",
-            f"A última coleta é de {oldest:%d/%m}, há {water_notice['age_days']} dias. "
-            "Nenhum posto fica verde até o INEA publicar uma coleta nova.",
+            f"Coleta do INEA desatualizada{where}",
+            f"A coleta mais antiga é de {oldest:%d/%m}, há {water_notice['age_days']} dias. "
+            "Nenhum ponto com essa coleta fica verde até o INEA publicar uma coleta nova.",
             f"Coleta do INEA de {oldest:%d/%m/%Y}", [],
         )]
     return []
@@ -139,25 +147,32 @@ def _rain_alerts(items, now):
     if not readings:
         return []
     level, conditions = min(readings, key=lambda pair: (RAIN_ORDER[pair[0]], -(pair[1].rain_24h or 0)))
-    links = [(c.beach.posto, c.beach.slug) for lvl, c in readings if lvl == level and lvl in ("forte", "moderada")]
+    affected = [c for lvl, c in readings if lvl == level and lvl in ("forte", "moderada")]
+    links = [(_label(c.beach), c.beach.slug) for c in affected]
+    where = ""
+    if 0 < len(affected) < len(readings):
+        regions = {c.beach.region for c in affected}
+        where = " em " + _join([label for key, label in REGIONS.items() if key in regions])
 
     if level == "indisponivel":
         return [_alert(
             "chuva", "neutral", "Sem dado de chuva",
             "Sem leitura de chuva recente",
             "Não há leitura de chuva das últimas 3 horas. "
-            "Sem esse dado nenhum posto fica verde.",
+            "Sem esse dado nenhum ponto fica verde.",
             "Open-Meteo", [],
         )]
 
     amount = _rain_amount(conditions)
+    if len({c.rain_24h for _, c in readings if c.rain_24h is not None}) > 1:
+        amount = f"até {amount}"
     when = _rain_when(conditions)
-    after = _after_collection_text(items, now)
+    after = _after_collection_text(affected, now)
 
     if level == "forte":
         return [_alert(
             "chuva", "danger", "Chuva forte",
-            "Chuva forte: evite o banho de mar",
+            f"Chuva forte{where}: evite o banho de mar",
             f"Choveu {amount}, acima do limite de {_mm(RAIN_24H_HEAVY_MM)} em 24 h "
             f"ou {_mm(RAIN_1H_HEAVY_MM)} em 1 h. A chuva leva esgoto e água das galerias para o mar.{after}",
             when, links,
@@ -165,9 +180,9 @@ def _rain_alerts(items, now):
     if level == "moderada":
         return [_alert(
             "chuva", "warning", "Chuva moderada",
-            "Chuva pode ter piorado a água",
+            f"Chuva pode ter piorado a água{where}",
             f"Choveu {amount}. Com chuva a partir de {_mm(RAIN_24H_MODERATE_MM)} em 24 h "
-            f"(ou menos com maré alta) os postos ficam em atenção.{after}",
+            f"(ou menos com maré alta) os pontos ficam em atenção.{after}",
             when, links,
         )]
     return [_alert(
@@ -196,11 +211,11 @@ def _rain_when(conditions):
     return f"Leitura de chuva das {timezone.localtime(conditions.rain_observed_at):%H:%M}"
 
 
-def _after_collection_text(items, now):
+def _after_collection_text(readings, now):
     days = [
-        timezone.localtime(item["conditions"].water_observed_at).date()
-        for item in items
-        if item["conditions"].water_observed_at is not None
+        timezone.localtime(conditions.water_observed_at).date()
+        for conditions in readings
+        if conditions.water_observed_at is not None
     ]
     if not days:
         return ""
@@ -232,6 +247,18 @@ def _alert(category, tone, badge, title, message, when, links):
         "when": when,
         "links": links,
     }
+
+
+def _label(beach):
+    return beach.posto if beach.is_posto else beach.display_name
+
+
+def _names(beaches):
+    """Poucos lugares vão pelo nome no título; muitos viram uma contagem e ficam só nos links."""
+    if len(beaches) <= MAX_NAMES_IN_TITLE:
+        return _join([_label(beach) for beach in beaches])
+    noun = "postos" if all(beach.is_posto for beach in beaches) else "pontos"
+    return f"{len(beaches)} {noun}"
 
 
 def _join(names):

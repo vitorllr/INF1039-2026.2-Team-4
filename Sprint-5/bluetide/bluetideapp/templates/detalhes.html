@@ -5,10 +5,14 @@
 {% block content %}
 {% with c=item.conditions r=item.recommendation %}
 <section class="detail-hero">
-    <div>
+    <div class="detail-hero-text">
         <p class="eyebrow">{{ c.beach.neighborhood }}</p>
         <h1>{{ c.beach.display_name }}</h1>
-        <p>{{ c.beach.summary }}</p>
+        <p>{{ c.beach.summary }}{% if c.beach.approximate %} Posição no mapa aproximada.{% endif %}</p>
+    </div>
+    <div class="detail-hero-actions">
+        <a class="button-secondary" href="{% url 'mapa_web' %}?perfil={{ profile }}&amp;regiao={% if c.beach.is_posto %}ipanema{% else %}{{ c.beach.region }}{% endif %}">Ver no mapa</a>
+        {% include "_favorite_button.html" with labelled=True %}
     </div>
 </section>
 
@@ -40,14 +44,16 @@
                     <h2 id="historico-inea">Últimas coletas do INEA</h2>
                 </div>
                 {% if history.valid_count %}
-                <span class="badge badge-{% if history.proper_count == history.valid_count %}success{% elif history.proper_count == 0 %}danger{% else %}warning{% endif %}">{{ history.proper_count }} de {{ history.valid_count }} próprias</span>
+                <span class="badge badge-{% if history.proper_count == history.valid_count %}success{% elif history.proper_count == 0 %}danger{% else %}warning{% endif %}">{{ history.proper_count }} de {{ history.valid_count }} própria{{ history.valid_count|pluralize }}</span>
                 {% endif %}
             </div>
             {% if history.rows %}
+            {% if history.rows|length > 1 %}
             <ol class="history-strip" aria-hidden="true">
                 {% for row in history.rows reversed %}<li class="history-dot history-dot-{{ row.tone }}" title="{{ row.date|date:'d/m' }}: {{ row.label }}"></li>{% endfor %}
             </ol>
             <p class="small muted history-strip-caption"><span>{{ history.oldest|date:"d/m" }}</span><span>{{ history.newest|date:"d/m" }}</span></p>
+            {% endif %}
             {% if history.streak > 1 %}
             <p class="history-summary">O ponto está <strong>{{ history.streak_status }}</strong> nas últimas {{ history.streak }} coletas válidas.</p>
             {% elif history.valid_count > 1 %}
@@ -61,7 +67,7 @@
                 </li>
                 {% endfor %}
             </ul>
-            <p class="small muted" style="margin: 0.9rem 0 0;">Resultado de cada coleta semanal do INEA no ponto mais próximo do posto. "Não realizada" é quando o INEA não conseguiu coletar naquele dia.</p>
+            <p class="small muted" style="margin: 0.9rem 0 0;">{% if c.beach.is_posto %}Resultado de cada coleta semanal do INEA no ponto mais próximo do posto.{% else %}Resultado das coletas do INEA neste ponto.{% endif %}{% if history.rows|length > 1 %} "Não realizada" é quando o INEA não conseguiu coletar naquele dia.{% else %} Só há um resultado publicado disponível para o app.{% endif %}</p>
             {% else %}
             <p class="muted" style="margin-bottom: 0;">Sem histórico de coletas do INEA para este ponto.{% if not is_demo %} Rode <code>python manage.py atualizar_agua_inea</code> para gerar o arquivo com as últimas coletas.{% endif %}</p>
             {% endif %}
@@ -83,12 +89,12 @@
         {% endif %}
         <div class="source-stack">
             <div class="source-row"><strong>Água</strong><span>{{ c.water_source }} · {{ item.water_age }}</span></div>
-            {% if c.water_point %}<div class="source-row"><strong>Ponto do INEA</strong><span>{{ c.water_point|capfirst }}. É o ponto mais próximo, não o posto exato.</span></div>{% endif %}
+            {% if c.water_point %}<div class="source-row"><strong>Ponto do INEA</strong><span>{{ c.water_point|capfirst }}.{% if c.beach.is_posto %} É o ponto mais próximo, não o posto exato.{% endif %}</span></div>{% endif %}
             <div class="source-row"><strong>Maré</strong><span>{% if c.high_tide == None %}Sem dado{% if c.tide_note %} · {{ c.tide_note }}{% endif %}{% elif c.high_tide %}Alta{% else %}Não alta{% endif %}</span></div>
             <div class="source-row"><strong>Mar e clima</strong><span>{% if c.origin == 'live' %}Open-Meteo{% elif c.origin == 'fallback' %}Apoio local{% else %}Demonstração local{% endif %} · {{ item.marine_age }}</span></div>
         </div>
         <div class="footer-actions">
-            <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}">Comparar ponto</a>
+            <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}&amp;regiao={% if c.beach.is_posto %}ipanema{% else %}{{ c.beach.region }}{% endif %}">Comparar ponto</a>
         </div>
     </aside>
 </div>

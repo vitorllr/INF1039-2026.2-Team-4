@@ -27,7 +27,14 @@
             <div class="alert-foot">
                 <p class="small muted">{{ alert.when }}</p>
                 {% if alert.links %}
-                <p class="small alert-links">{% for posto, slug in alert.links %}<a href="{% url 'detalhes_praia' slug %}?perfil={{ profile }}">{{ posto }}</a>{% endfor %}</p>
+                {% if alert.links|length > 6 %}
+                <details class="small alert-more">
+                    <summary>Ver os {{ alert.links|length }} pontos</summary>
+                    <p class="alert-links">{% for label, slug in alert.links %}<a href="{% url 'detalhes_praia' slug %}?perfil={{ profile }}">{{ label }}</a>{% endfor %}</p>
+                </details>
+                {% else %}
+                <p class="small alert-links">{% for label, slug in alert.links %}<a href="{% url 'detalhes_praia' slug %}?perfil={{ profile }}">{{ label }}</a>{% endfor %}</p>
+                {% endif %}
                 {% endif %}
             </div>
         </article>
@@ -41,7 +48,7 @@
 <section aria-labelledby="meus-alertas">
     <div class="section-heading"><h2 id="meus-alertas">Meus alertas</h2><p>Desligar um tipo esconde as mensagens dele acima</p></div>
     <div class="grid-2">
-        <article class="card alert-card"><div><h3>Qualidade da água (INEA)</h3><p class="small muted">Quando um posto fica impróprio, volta a ficar próprio ou fica sem coleta recente.</p></div><button class="switch" type="button" data-toggle data-alert-toggle="agua" aria-pressed="true" aria-label="Ativar alertas de qualidade da água"></button></article>
+        <article class="card alert-card"><div><h3>Qualidade da água (INEA)</h3><p class="small muted">Quando um ponto fica impróprio, volta a ficar próprio ou fica sem coleta recente.</p></div><button class="switch" type="button" data-toggle data-alert-toggle="agua" aria-pressed="true" aria-label="Ativar alertas de qualidade da água"></button></article>
         <article class="card alert-card"><div><h3>Chuva</h3><p class="small muted">Quando a chuva das últimas 24 h pode ter deixado a coleta do INEA desatualizada.</p></div><button class="switch" type="button" data-toggle data-alert-toggle="chuva" aria-pressed="true" aria-label="Ativar alertas de chuva"></button></article>
         <article class="card alert-card"><div><h3>Ressaca e bandeira vermelha</h3><p class="small muted">Prioridade alta para toda a orla oceânica.</p></div><button class="switch" type="button" data-toggle aria-pressed="true" aria-label="Ativar alerta de ressaca"></button></article>
         

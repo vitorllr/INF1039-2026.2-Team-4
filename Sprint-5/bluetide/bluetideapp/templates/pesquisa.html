@@ -13,16 +13,19 @@
 
 {% include "_data_notice.html" %}
 
-<form class="search-bar" method="get" role="search">
-    <input type="hidden" name="perfil" value="{{ profile }}">
-    <label class="visually-hidden" for="busca">Praia, posto ou bairro</label>
-    <input class="search-input" id="busca" type="search" name="q" value="{{ query }}" placeholder="Busque por posto ou bairro">
-    <button class="button" type="submit">Buscar</button>
-    <a class="button-secondary" href="{% url 'filtros' %}">Filtros</a>
+<form method="get" role="search" class="explore-form">
+    <div class="search-bar">
+        <label class="visually-hidden" for="busca">Praia, posto, região ou ponto do INEA</label>
+        <input class="search-input" id="busca" type="search" name="q" value="{{ query }}" placeholder="Praia, posto ou ponto do INEA">
+        <button class="button" type="submit">Aplicar</button>
+    </div>
+    {% include "_filtros_campos.html" %}
+    <div class="footer-actions"><a class="button-secondary" href="{% url 'pesquisa' %}">Limpar tudo</a></div>
 </form>
 
 <div class="section-heading">
     <h2>{{ items|length }} ponto{{ items|length|pluralize }} encontrado{{ items|length|pluralize }}</h2>
+    {% if filter_labels %}<p class="small muted">Filtro: {{ filter_labels|join:", " }} · <a href="{% url 'pesquisa' %}?perfil={{ profile }}{% if query %}&q={{ query|urlencode }}{% endif %}">limpar filtros</a></p>{% endif %}
     <a class="button-quiet" href="{% url 'comparar' %}?perfil={{ profile }}">Abrir comparação →</a>
 </div>
 
@@ -33,8 +36,8 @@
 {% else %}
 <div class="card empty-state">
     <h2>Nenhum ponto encontrado</h2>
-    <p>Tente buscar por Ipanema, Arpoador ou pelo número do posto.</p>
-    <a class="button-secondary" href="{% url 'pesquisa' %}?perfil={{ profile }}">Limpar busca</a>
+    <p>{% if filter_labels %}Nenhum ponto combina com os filtros escolhidos. Remova um filtro ou busque por outra praia.{% else %}Tente buscar por Copacabana, Paquetá, pelo número do posto ou pelo código do INEA.{% endif %}</p>
+    <a class="button-secondary" href="{% url 'pesquisa' %}">Limpar tudo</a>
 </div>
 {% endif %}
 {% endblock %}
