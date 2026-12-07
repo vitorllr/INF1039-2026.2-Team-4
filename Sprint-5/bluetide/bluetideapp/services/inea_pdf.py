@@ -131,3 +131,23 @@ def ler_historico(caminho_do_pdf):
                     if texto:
                         pontos[codigo]["coletas"].append((data, normalizar_status(texto)))
     return pontos
+
+
+def ler_texto_do_boletim(texto):
+    """Boletim semanal: uma data no título e um status por ponto."""
+    titulo = re.search(r"(\d{1,2}) de ([A-Za-zçÇ]+) de (\d{4})", texto)
+    if not titulo:
+        raise ValueError("Data não encontrada no boletim do INEA")
+    dia, mes, ano = titulo.groups()
+    emitido_em = date(int(ano), NUMERO_DO_MES[mes.lower()], int(dia))
+    pontos = {}
+    for codigo, status in re.findall(r"\b([A-Z]{2}\d{4})\b.*?(Imprópria|Própria)", texto, re.S):
+        pontos[codigo] = {"coletas": [(emitido_em, normalizar_status(status))], "boletim": True}
+    return pontos
+
+
+def ler_boletim(caminho_do_pdf):
+    import pdfplumber
+
+    with pdfplumber.open(caminho_do_pdf) as pdf:
+        return ler_texto_do_boletim("\n".join(pagina.extract_text() for pagina in pdf.pages))

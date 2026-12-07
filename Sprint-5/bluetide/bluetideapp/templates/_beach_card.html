@@ -6,7 +6,7 @@
             <h2 class="beach-title">{{ c.beach.display_name }}</h2>
             <p class="small muted">{{ c.beach.summary }}</p>
         </div>
-        <button class="heart" type="button" aria-label="{% if item.favorite %}Remover{% else %}Adicionar{% endif %} {{ c.beach.display_name }} dos favoritos">
+        <button class="heart{% if item.favorite %} is-favorite{% endif %}" type="button" aria-label="{% if item.favorite %}Remover{% else %}Adicionar{% endif %} {{ c.beach.display_name }} dos favoritos">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 16 4 9.7C4 6.6 7.8 5 10 7.4L12 10l2-2.6c2.2-2.4 6-0.8 6 2.3 0 6.3-8 10.8-8 10.8Z"/></svg>
         </button>
     </div>
@@ -27,7 +27,7 @@
 
     <div class="beach-card-actions">
         <a class="button-secondary" href="{% url 'detalhes_praia' c.beach.slug %}?perfil={{ profile }}">Ver detalhes</a>
-        <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}">Comparar</a>
+        <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}&amp;regiao={% if c.beach.is_posto %}ipanema{% else %}{{ c.beach.region }}{% endif %}">Comparar</a>
     </div>
 </article>
 {% endwith %}

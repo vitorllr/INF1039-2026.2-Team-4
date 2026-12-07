@@ -1,3 +1,9 @@
+<fieldset class="card filter-group filter-regions">
+    <legend><h2>Região</h2></legend>
+    {% for value, label in region_options.items %}
+    <label class="filter-option"><input type="checkbox" name="regiao" value="{{ value }}"{% if value in regions %} checked{% endif %}><span><strong>{{ label }}</strong></span></label>
+    {% endfor %}
+</fieldset>
 <div class="grid-2">
     <fieldset class="card filter-group">
         <legend><h2>Qualidade da água</h2></legend>

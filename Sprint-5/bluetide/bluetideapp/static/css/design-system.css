@@ -718,6 +718,17 @@ h3 {
     gap: 0.7rem;
 }
 
+.filter-regions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.filter-regions > legend + * {
+    clear: none;
+}
+
 /* A legend sits on the fieldset border by default. Floating it keeps the title inside the card. */
 .filter-group > legend {
     float: left;
@@ -791,44 +802,143 @@ h3 {
     inset: 0;
     width: 100%;
     height: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
 }
 
-.coast-map-art > rect,
-.coast-map-art > path {
-    pointer-events: none;
+.coast-map.is-dragging .coast-map-art {
+    cursor: grabbing;
 }
 
-.map-label {
+.coast-map:focus-visible {
+    outline: 3px solid var(--ink-900);
+    outline-offset: 2px;
+}
+
+.map-controls {
     position: absolute;
-    z-index: 2;
-    color: rgba(6, 43, 66, 0.62);
+    z-index: 3;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #c7e0e4;
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+}
+
+.map-control {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-bottom: 1px solid #e1eef0;
+    background: var(--white);
+    color: var(--ink-900);
     font-family: "Sora", sans-serif;
-    font-size: clamp(1rem, 2vw, 1.4rem);
+    font-size: 1.4rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.map-label-water {
-    right: 7%;
-    bottom: 9%;
-    color: rgba(19, 86, 117, 0.48);
-}
-
-.map-label-land {
-    left: 7%;
-    top: 8%;
-}
-
-.map-pin {
+    line-height: 1;
     cursor: pointer;
 }
 
-.map-pin-dot {
+.map-control:last-child {
+    border-bottom: 0;
+}
+
+.map-control:hover {
+    background: #eef6f7;
+}
+
+.map-control:focus-visible {
+    outline: 3px solid var(--ink-900);
+    outline-offset: -3px;
+}
+
+.map-control:disabled {
+    color: var(--neutral);
+    cursor: default;
+}
+
+.map-control svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+}
+
+.map-sea,
+.map-land,
+.map-sand,
+.map-lake {
+    pointer-events: none;
+}
+
+.map-sea,
+.map-lake {
+    fill: #cfe9e8;
+}
+
+.map-land {
+    fill: #e9dfc1;
+}
+
+.map-sand {
+    fill: none;
+    stroke: #fff7e5;
+    stroke-linejoin: round;
+    stroke-width: 4px;
+    vector-effect: non-scaling-stroke;
+}
+
+.map-place {
+    fill: rgba(6, 43, 66, 0.62);
+    font-family: "Sora", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-anchor: middle;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+.map-place-water {
+    fill: #135675;
+    opacity: 0.7;
+}
+
+.map-credit {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.4rem;
+    z-index: 2;
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+    color: var(--ink-700);
+    background: rgba(255, 255, 255, 0.78);
+    font-size: 0.65rem;
+    pointer-events: none;
+}
+
+.map-pin,
+.map-cluster {
+    cursor: pointer;
+    outline: none;
+}
+
+.map-pin-dot,
+.map-cluster-dot {
     stroke: var(--white);
-    stroke-width: 24px;
-    filter: drop-shadow(0 12px 16px rgba(6, 43, 66, 0.3));
-    transition: r 160ms ease;
+    stroke-width: 2.5px;
+    filter: drop-shadow(0 2px 3px rgba(6, 43, 66, 0.3));
 }
 
 .map-pin-target {
@@ -836,14 +946,37 @@ h3 {
     pointer-events: all;
 }
 
-.map-pin text {
-    fill: var(--white);
+.map-pin text,
+.map-cluster text {
     font-family: "Sora", sans-serif;
-    font-size: 112px;
     font-weight: 800;
     text-anchor: middle;
-    dominant-baseline: central;
     pointer-events: none;
+}
+
+.map-pin-number,
+.map-cluster text {
+    fill: var(--white);
+    font-size: 12px;
+    dominant-baseline: central;
+}
+
+.map-pin-core {
+    fill: var(--white);
+    pointer-events: none;
+}
+
+.map-pin-code {
+    fill: var(--ink-900);
+    font-size: 9.5px;
+    paint-order: stroke;
+    stroke: var(--white);
+    stroke-linejoin: round;
+    stroke-width: 3px;
+}
+
+.map-pin.is-unlabeled:not(:hover):not(:focus) .map-pin-code {
+    display: none;
 }
 
 .map-pin-success .map-pin-dot {
@@ -862,17 +995,20 @@ h3 {
     fill: var(--neutral);
 }
 
+.map-cluster-dot {
+    fill: var(--ocean-900);
+}
+
 .map-pin:hover .map-pin-dot,
-.map-pin:focus .map-pin-dot {
-    r: 145px;
+.map-cluster:hover .map-cluster-dot {
+    stroke-width: 4px;
 }
 
-.map-pin:focus {
-    outline: none;
-}
-
-.map-pin:focus .map-pin-target {
+.map-pin:focus-visible .map-pin-target,
+.map-cluster:focus-visible .map-pin-target {
     fill: rgba(6, 43, 66, 0.16);
+    stroke: var(--ink-900);
+    stroke-width: 2px;
 }
 
 .map-legend {
@@ -908,6 +1044,23 @@ h3 {
 .map-summary .beach-card:first-of-type {
     border-color: #a6d5cb;
     box-shadow: 0 16px 42px rgba(30, 138, 95, 0.13);
+}
+
+.area-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 1rem 0;
+}
+
+.area-count {
+    margin-left: 0.2rem;
+    font-weight: 500;
+    opacity: 0.72;
+}
+
+.map-column {
+    min-width: 0;
 }
 
 .profile-selector {
@@ -985,6 +1138,12 @@ h3 {
 .heart svg {
     width: 19px;
     height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.heart.is-favorite svg {
     fill: currentColor;
 }
 
@@ -1096,6 +1255,10 @@ h3 {
 .detail-hero {
     position: relative;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: flex-end;
+    gap: 1rem;
     min-height: 260px;
     overflow: hidden;
     align-items: flex-end;
@@ -1404,7 +1567,36 @@ h3 {
     }
 
     .coast-map {
+        aspect-ratio: 1;
         border-radius: 18px;
+    }
+
+    .filter-regions {
+        flex-direction: column;
+    }
+
+    .area-selector {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 0.35rem;
+        scrollbar-width: none;
+    }
+
+    .area-selector > * {
+        flex: 0 0 auto;
+    }
+
+    .map-controls {
+        flex-direction: row;
+    }
+
+    .map-control {
+        border-right: 1px solid #e1eef0;
+        border-bottom: 0;
+    }
+
+    .map-control:last-child {
+        border-right: 0;
     }
 
     .metrics {

@@ -1,17 +1,35 @@
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 
-# A fixed local frame keeps the simplified coast diagram stable between loads.
-# Coordinates are WGS84 decimal degrees, projected to local meters. This diagram
-# is illustrative, not suitable for navigation.
+# Quadro fixo do desenho do mapa: o município do Rio em WGS84, projetado em unidades de 10 m.
+# O desenho é ilustrativo e não serve para navegação.
 MAP_BOUNDS = {
-    "south": -23.002,
-    "north": -22.975,
-    "west": -43.226,
-    "east": -43.188,
+    "south": -23.20,
+    "north": -22.64,
+    "west": -43.66,
+    "east": -43.04,
 }
-MAP_METERS_PER_DEGREE_LATITUDE = 111_320
-MAP_METERS_PER_DEGREE_LONGITUDE = 102_478  # cos(22.99 degrees) * 111,320
+MAP_UNITS_PER_DEGREE_LATITUDE = 11_132
+MAP_UNITS_PER_DEGREE_LONGITUDE = 10_248  # cos(22.9 graus) * 11.132
+
+REGIONS = {
+    "zona-sul": "Zona Sul",
+    "baia": "Urca a Glória",
+    "oeste": "Barra e Zona Oeste",
+    "ilha": "Ilha do Governador e Ramos",
+    "paqueta": "Paquetá",
+}
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def project(latitude: float, longitude: float) -> tuple[float, float]:
+    return (
+        round((longitude - MAP_BOUNDS["west"]) * MAP_UNITS_PER_DEGREE_LONGITUDE, 1),
+        round((MAP_BOUNDS["north"] - latitude) * MAP_UNITS_PER_DEGREE_LATITUDE, 1),
+    )
 
 
 @dataclass(frozen=True)
@@ -23,21 +41,32 @@ class BeachPoint:
     latitude: float
     longitude: float
     summary: str
+    region: str = "zona-sul"
+    inea_code: str | None = None
+    approximate: bool = False
 
     @property
     def display_name(self) -> str:
         return f"{self.name} · {self.posto}"
 
     @property
-    def map_x(self) -> int:
-        return round((self.longitude - MAP_BOUNDS["west"]) * MAP_METERS_PER_DEGREE_LONGITUDE)
+    def is_posto(self) -> bool:
+        return self.inea_code is None
 
     @property
-    def map_y(self) -> int:
-        return round((MAP_BOUNDS["north"] - self.latitude) * MAP_METERS_PER_DEGREE_LATITUDE)
+    def region_label(self) -> str:
+        return REGIONS[self.region]
+
+    @property
+    def map_x(self) -> float:
+        return project(self.latitude, self.longitude)[0]
+
+    @property
+    def map_y(self) -> float:
+        return project(self.latitude, self.longitude)[1]
 
 
-BEACH_POINTS = (
+POSTOS = (
     BeachPoint(
         slug="ipanema-posto-7",
         name="Ipanema",
@@ -79,10 +108,37 @@ BEACH_POINTS = (
         name="Ipanema",
         posto="Posto 11",
         neighborhood="Leblon",
-        latitude=-22.9870,
-        longitude=-43.2204,
-        summary="Limite com o Leblon e acesso pelo canal do Jardim de Alah.",
+        latitude=-22.9867,
+        longitude=-43.2200,
+        summary="Trecho do Leblon, na continuidade da orla de Ipanema.",
     ),
 )
 
+
+def _load_json(name: str) -> dict:
+    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+def _inea_points() -> tuple[BeachPoint, ...]:
+    """Pontos do INEA que nenhum posto representa; os demais aparecem dentro do próprio posto."""
+    used_by_postos = {spec["ponto"] for slug, spec in _load_json("inea_pontos.json")["postos"].items()}
+    return tuple(
+        BeachPoint(
+            slug=f"inea-{point['codigo'].lower()}",
+            name=point["praia"],
+            posto=f"Ponto {point['codigo']}",
+            neighborhood=REGIONS[point["regiao"]],
+            latitude=point["latitude"],
+            longitude=point["longitude"],
+            summary=f"{point['localizacao']}.",
+            region=point["regiao"],
+            inea_code=point["codigo"],
+            approximate=point.get("posicao_aproximada", False),
+        )
+        for point in _load_json("pontos_inea.json")["pontos"]
+        if point["codigo"] not in used_by_postos
+    )
+
+
+BEACH_POINTS = POSTOS + _inea_points()
 BEACH_POINTS_BY_SLUG = {point.slug: point for point in BEACH_POINTS}
