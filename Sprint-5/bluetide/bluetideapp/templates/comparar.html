@@ -16,7 +16,7 @@
 <div class="section-heading">
     <div><p class="eyebrow">Perfil de hoje</p><h2>{{ profile_label }}</h2></div>
     <div class="profile-selector">
-        {% for value, label in profiles.items %}<a class="profile-link {% if profile == value %}is-active{% endif %}" href="?perfil={{ value }}">{{ label }}</a>{% endfor %}
+        {% for value, label in profiles.items %}<a class="profile-link {% if profile == value %}is-active{% endif %}" href="?perfil={{ value }}{% if selected_query %}&amp;{{ selected_query }}{% endif %}">{{ label }}</a>{% endfor %}
     </div>
 </div>
 
@@ -24,7 +24,10 @@
     {% for item in items %}
     {% with c=item.conditions r=item.recommendation %}
     <article class="card comparison-card {% if forloop.first and r.recommendable %}is-best{% endif %}">
-        <div><p class="eyebrow">{{ c.beach.neighborhood }}</p><h2>{{ c.beach.posto }}</h2><p class="small muted">{{ c.beach.summary }}</p></div>
+        <div class="beach-card-head">
+            <div><p class="eyebrow">{{ c.beach.neighborhood }}</p><h2>{{ c.beach.posto }}</h2><p class="small muted">{{ c.beach.summary }}</p></div>
+            {% include "_favorite_button.html" %}
+        </div>
         <div class="recommendation recommendation-{{ r.tone }}"><span class="badge badge-{{ r.tone }}">{{ r.label }}</span><p>{{ r.summary }}</p></div>
         <div class="compare-row"><span>Qualidade</span><strong>{{ item.water_label }}</strong></div>
         <div class="compare-row"><span>Boletim</span><strong>{{ item.water_age }}</strong></div>

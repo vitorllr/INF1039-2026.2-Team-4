@@ -5,11 +5,12 @@
 {% block content %}
 {% with c=item.conditions r=item.recommendation %}
 <section class="detail-hero">
-    <div>
+    <div class="detail-hero-text">
         <p class="eyebrow">{{ c.beach.neighborhood }}</p>
         <h1>{{ c.beach.display_name }}</h1>
         <p>{{ c.beach.summary }}</p>
     </div>
+    {% include "_favorite_button.html" with labelled=True %}
 </section>
 
 {% include "_data_notice.html" %}

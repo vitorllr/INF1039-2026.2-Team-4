@@ -1,10 +1,16 @@
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
-from django.shortcuts import render
+from django.contrib.auth.views import redirect_to_login
+from django.http import Http404, HttpResponseBadRequest
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from .services.catalog import BEACH_POINTS, BEACH_POINTS_BY_SLUG
 from .services.providers import ConditionsService, is_demo_mode
@@ -19,7 +25,11 @@ from .services.recommendations import (
 )
 
 
-FAVORITE_SLUGS = {"ipanema-posto-8", "ipanema-posto-9", "ipanema-posto-10"}
+def _favorite_slugs(user):
+    """Pontos salvos pelo usuário que ainda existem no catálogo."""
+    if not user.is_authenticated:
+        return set()
+    return set(user.favoritos.values_list("ponto", flat=True)) & BEACH_POINTS_BY_SLUG.keys()
 
 
 def _age_label(observed_at, now):
@@ -77,6 +87,7 @@ def _dataset(request):
     now = timezone.now()
     profile = normalize_profile(request.GET.get("perfil"))
     service = ConditionsService()
+    favorites = _favorite_slugs(request.user)
     items = []
     for beach in BEACH_POINTS:
         conditions = service.get(beach, now=now)
@@ -90,7 +101,7 @@ def _dataset(request):
                 "water_tone": water_tone,
                 "water_age": _age_label(conditions.water_observed_at, now),
                 "marine_age": _age_label(conditions.marine_observed_at, now),
-                "favorite": beach.slug in FAVORITE_SLUGS,
+                "favorite": beach.slug in favorites,
             }
         )
     items = rank(items)
@@ -158,7 +169,9 @@ def pesquisa(request):
 @login_required
 def perfil(request):
     profile = normalize_profile(request.GET.get("perfil"))
-    return render(request, "perfil.html", _profile_context(profile))
+    context = _profile_context(profile)
+    context["favorite_count"] = len(_favorite_slugs(request.user))
+    return render(request, "perfil.html", context)
 
 
 @login_required
@@ -166,6 +179,32 @@ def favoritos(request):
     context = _dataset(request)
     context["items"] = [item for item in context["items"] if item["favorite"]]
     return render(request, "favoritos.html", context)
+
+
+@require_POST
+def favoritar(request, slug):
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        next_url = reverse("favoritos")
+    if not request.user.is_authenticated:
+        # Depois do login a pessoa volta para a tela onde estava, não para esta URL só de POST.
+        return redirect_to_login(next_url)
+
+    action = request.POST.get("acao")
+    if action == "adicionar":
+        if slug not in BEACH_POINTS_BY_SLUG:
+            raise Http404("Ponto de praia não encontrado")
+        request.user.favoritos.get_or_create(ponto=slug)
+    elif action == "remover":
+        deleted, _ = request.user.favoritos.filter(ponto=slug).delete()
+        # Só a tela de favoritos mostra o aviso: nela o card some e precisa de um "Desfazer".
+        if deleted and slug in BEACH_POINTS_BY_SLUG and next_url.split("?")[0] == reverse("favoritos"):
+            messages.info(request, BEACH_POINTS_BY_SLUG[slug].display_name, extra_tags=slug)
+    else:
+        return HttpResponseBadRequest("Ação inválida")
+    return redirect(next_url)
 
 
 def duvidas(request):
@@ -197,6 +236,7 @@ def detalhes(request, slug="ipanema-posto-9"):
 def comparar(request):
     context = _dataset(request)
     selected = set(request.GET.getlist("ponto"))
+    context["selected_query"] = urlencode([("ponto", slug) for slug in sorted(selected)])
     if selected:
         context["items"] = [
             item for item in context["items"] if item["conditions"].beach.slug in selected
