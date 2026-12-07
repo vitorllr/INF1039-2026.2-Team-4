@@ -19,6 +19,7 @@ from .services.providers import (
     ConditionsService,
     FixtureConditionsProvider,
     OpenMeteoProvider,
+    _LIVE_CACHE,
 )
 from .services.recommendations import rank, recommend
 from .services.tide import is_high_tide, read_tide_from_hourly
@@ -172,6 +173,10 @@ class FakeResponse(io.BytesIO):
 
 
 class ProviderTests(SimpleTestCase):
+    def setUp(self):
+        # Uma página renderizada em modo live por outro teste deixaria resposta no cache do processo.
+        _LIVE_CACHE.clear()
+
     def test_fixture_contains_absent_stale_and_incomplete_examples(self):
         provider = FixtureConditionsProvider()
         conditions = [provider.fetch(point, now=NOW) for point in BEACH_POINTS]
@@ -842,3 +847,163 @@ class LoginTests(TestCase):
         for route in ("/", "/web/", "/pesquisa/", "/comparar/", "/faq/"):
             with self.subTest(route=route):
                 self.assertEqual(self.client.get(route).status_code, 200)
+
+
+@override_settings(BLUETIDE_DATA_MODE="demo")
+class FavoritesTests(TestCase):
+    """Favoritos por usuário. Usa o primeiro ponto do catálogo, sem fixar quais pontos existem."""
+
+    def setUp(self):
+        self.point = BEACH_POINTS[0]
+        self.url = f"/favoritos/{self.point.slug}/"
+        self.user = Usuario.objects.get(username="demo")
+        self.other = Usuario.objects.create_user(username="outra", email="outra@bluetide.example", password="x")
+
+    def login(self):
+        self.client.force_login(self.user)
+
+    def favorites_of(self, user):
+        return list(user.favoritos.values_list("ponto", flat=True))
+
+    def listed_slugs(self):
+        return [item["conditions"].beach.slug for item in self.client.get("/favoritos/").context["items"]]
+
+    def test_new_user_sees_empty_state_without_compare_button(self):
+        self.login()
+        response = self.client.get("/favoritos/")
+        self.assertContains(response, "Nenhum favorito ainda")
+        self.assertContains(response, 'href="/pesquisa/?perfil=')
+        self.assertNotContains(response, "Comparar favoritos")
+
+    def test_add_lists_the_point_and_remove_takes_it_away(self):
+        self.login()
+        response = self.client.post(self.url, {"acao": "adicionar", "next": "/pesquisa/?q=a"})
+        self.assertRedirects(response, "/pesquisa/?q=a", fetch_redirect_response=False)
+        self.assertEqual(self.listed_slugs(), [self.point.slug])
+        self.client.post(self.url, {"acao": "remover", "next": "/favoritos/"})
+        self.assertEqual(self.listed_slugs(), [])
+
+    def test_repeating_an_action_is_harmless(self):
+        self.login()
+        for _ in range(2):
+            self.client.post(self.url, {"acao": "adicionar"})
+        self.assertEqual(self.favorites_of(self.user), [self.point.slug])
+        for _ in range(2):
+            response = self.client.post(self.url, {"acao": "remover"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.favorites_of(self.user), [])
+
+    def test_every_catalog_point_can_be_favorited(self):
+        self.login()
+        for point in BEACH_POINTS:
+            self.client.post(f"/favoritos/{point.slug}/", {"acao": "adicionar"})
+        self.assertCountEqual(self.listed_slugs(), [point.slug for point in BEACH_POINTS])
+
+    def test_favorites_are_private_to_each_user(self):
+        self.other.favoritos.create(ponto=self.point.slug)
+        self.login()
+        self.assertEqual(self.listed_slugs(), [])
+        self.client.post(self.url, {"acao": "remover"})
+        self.assertEqual(self.favorites_of(self.other), [self.point.slug])
+
+    def test_favorites_survive_logout_and_login(self):
+        self.login()
+        self.client.post(self.url, {"acao": "adicionar"})
+        self.client.logout()
+        self.login()
+        self.assertEqual(self.listed_slugs(), [self.point.slug])
+
+    def test_point_removed_from_catalog_is_ignored_and_can_be_deleted(self):
+        self.user.favoritos.create(ponto="ponto-que-saiu")
+        self.login()
+        self.assertContains(self.client.get("/favoritos/"), "Nenhum favorito ainda")
+        self.assertContains(self.client.get("/perfil/"), "0 favoritos")
+        self.client.post("/favoritos/ponto-que-saiu/", {"acao": "remover"})
+        self.assertEqual(self.favorites_of(self.user), [])
+
+    def test_unknown_point_or_action_and_get_are_rejected(self):
+        self.login()
+        self.assertEqual(self.client.post("/favoritos/nao-existe/", {"acao": "adicionar"}).status_code, 404)
+        self.assertEqual(self.client.post(self.url, {"acao": "outra"}).status_code, 400)
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.assertEqual(self.favorites_of(self.user), [])
+
+    def test_external_next_is_not_followed(self):
+        self.login()
+        response = self.client.post(self.url, {"acao": "adicionar", "next": "https://example.com/"})
+        self.assertRedirects(response, "/favoritos/", fetch_redirect_response=False)
+
+    def test_logged_out_post_asks_for_login_and_returns_to_the_page(self):
+        response = self.client.post(self.url, {"acao": "adicionar", "next": "/pesquisa/?q=a"})
+        self.assertRedirects(response, "/entrar/?next=/pesquisa/%3Fq%3Da", fetch_redirect_response=False)
+        self.assertFalse(self.user.favoritos.exists())
+
+    def test_logged_out_hearts_are_login_links(self):
+        for page in ("/pesquisa/", f"/praias/{self.point.slug}/", "/comparar/"):
+            with self.subTest(page=page):
+                response = self.client.get(page)
+                self.assertContains(response, f'href="/entrar/?next={page.replace("?", "%3F")}"')
+                self.assertContains(response, f"Entrar para favoritar {self.point.display_name}")
+                self.assertNotContains(response, 'name="acao"')
+
+    def test_controls_reflect_state_on_every_screen(self):
+        self.login()
+        pages = ("/pesquisa/", f"/praias/{self.point.slug}/", "/comparar/")
+        add = f"Adicionar {self.point.display_name} aos favoritos"
+        remove = f"Remover {self.point.display_name} dos favoritos"
+        for page in pages:
+            with self.subTest(page=page, favorite=False):
+                response = self.client.get(page)
+                self.assertContains(response, f'action="{self.url}"')
+                self.assertContains(response, add)
+                self.assertNotContains(response, remove)
+        self.user.favoritos.create(ponto=self.point.slug)
+        for page in pages:
+            with self.subTest(page=page, favorite=True):
+                response = self.client.get(page)
+                self.assertContains(response, remove)
+                self.assertNotContains(response, add)
+
+    def test_removing_on_favorites_screen_offers_undo_once(self):
+        self.user.favoritos.create(ponto=self.point.slug)
+        self.login()
+        response = self.client.post(self.url, {"acao": "remover", "next": "/favoritos/"}, follow=True)
+        self.assertContains(response, "Desfazer")
+        self.assertContains(response, f"{self.point.display_name} saiu dos favoritos")
+        self.assertNotContains(self.client.get("/favoritos/"), "Desfazer")
+
+    def test_removing_elsewhere_leaves_no_pending_notice(self):
+        self.user.favoritos.create(ponto=self.point.slug)
+        self.login()
+        self.client.post(self.url, {"acao": "remover", "next": "/pesquisa/"})
+        self.assertNotContains(self.client.get("/favoritos/"), "Desfazer")
+
+    def test_profile_counts_real_favorites(self):
+        self.login()
+        self.user.favoritos.create(ponto=self.point.slug)
+        self.assertContains(self.client.get("/perfil/"), "1 favorito e")
+
+    def test_compare_keeps_selected_points_when_profile_changes(self):
+        response = self.client.get(f"/comparar/?ponto={self.point.slug}")
+        self.assertContains(response, f'href="?perfil=surf&amp;ponto={self.point.slug}"')
+
+    def test_inea_points_work_on_cards_compare_detail_and_region_filter(self):
+        self.login()
+        point = next(point for point in BEACH_POINTS if not point.is_posto and point.region == "paqueta")
+        pages = (
+            "/pesquisa/?regiao=paqueta",
+            "/comparar/?regiao=paqueta",
+            f"/praias/{point.slug}/",
+        )
+        for page in pages:
+            with self.subTest(page=page):
+                response = self.client.get(page)
+                self.assertContains(response, f'action="/favoritos/{point.slug}/"')
+                self.assertContains(response, f'name="next" value="{page}"')
+        response = self.client.post(f"/favoritos/{point.slug}/", {"acao": "adicionar", "next": pages[0]})
+        self.assertRedirects(response, pages[0], fetch_redirect_response=False)
+        self.assertEqual(self.listed_slugs(), [point.slug])
+
+    def test_compare_keeps_region_when_profile_changes(self):
+        response = self.client.get("/comparar/?regiao=oeste")
+        self.assertContains(response, 'href="?perfil=surf&amp;regiao=oeste"')

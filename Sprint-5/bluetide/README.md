@@ -38,6 +38,8 @@ Username `demo`, password `bluetide-demo`.
 These credentials are for local demos only and are not a secret.
 Sign in at `/entrar/` and sign out with the "Sair" button in the header or sidebar.
 Profile, favorites and alerts need a session and redirect to the login page otherwise.
+Favorites are saved per user and keyed by the point slug from `bluetideapp/services/catalog.py`.
+Without a session the heart buttons lead to the login page and bring you back afterwards.
 The map, search, compare, details and FAQ stay public, so `BLUETIDE_DATA_MODE=demo` and the demo video keep working.
 
 ## Data configuration

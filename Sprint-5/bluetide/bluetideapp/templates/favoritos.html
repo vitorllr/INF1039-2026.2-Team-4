@@ -7,19 +7,39 @@
     <div>
         <p class="eyebrow">Acesso rápido</p>
         <h1>Favoritos</h1>
-        <p>Os pontos que Pedro acompanha, já ordenados pelas condições de hoje.</p>
+        <p>Os pontos que você acompanha, já ordenados pelas condições de hoje.</p>
     </div>
-    <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}{% for item in items %}&ponto={{ item.conditions.beach.slug }}{% endfor %}">Comparar favoritos</a>
+    {% if items|length > 1 %}<a class="button" href="{% url 'comparar' %}?perfil={{ profile }}{% for item in items %}&amp;ponto={{ item.conditions.beach.slug }}{% endfor %}">Comparar favoritos</a>{% endif %}
 </header>
 
 {% include "_data_notice.html" %}
 
+{% if items %}
 <div class="section-heading">
-    <div><p class="eyebrow">Perfil aplicado</p><h2>{{ profile_label }}</h2></div>
+    <div><p class="eyebrow">Perfil aplicado: {{ profile_label }}</p><h2>{{ items|length }} favorito{{ items|length|pluralize }}</h2></div>
     <a class="button-quiet" href="{% url 'pesquisa' %}?perfil={{ profile }}">Adicionar outro ponto →</a>
 </div>
 
 <div class="beach-grid">
     {% for item in items %}{% include "_beach_card.html" %}{% endfor %}
 </div>
+{% else %}
+<div class="card empty-state">
+    <h2>Nenhum favorito ainda</h2>
+    <p>Toque no coração de um ponto para acompanhar as condições dele por aqui.</p>
+    <a class="button" href="{% url 'pesquisa' %}?perfil={{ profile }}">Explorar pontos</a>
+</div>
+{% endif %}
+
+{% for message in messages %}
+<div class="toast" role="status">
+    <p>{{ message }} saiu dos favoritos.</p>
+    <form method="post" action="{% url 'favoritar' message.extra_tags %}">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="adicionar">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit">Desfazer</button>
+    </form>
+</div>
+{% endfor %}
 {% endblock %}

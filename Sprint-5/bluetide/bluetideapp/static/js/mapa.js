@@ -207,6 +207,16 @@
                 keeper.href = url.href;
             });
             history.replaceState(null, "", link.href);
+            // Os corações voltam para a tela atual, então precisam acompanhar a região escolhida.
+            const here = location.pathname + location.search;
+            document.querySelectorAll(".favorite-form input[name='next']").forEach((input) => {
+                input.value = here;
+            });
+            document.querySelectorAll("a.heart").forEach((heart) => {
+                const url = new URL(heart.href);
+                url.searchParams.set("next", here);
+                heart.href = url.href;
+            });
             showActiveArea();
             reset();
         });

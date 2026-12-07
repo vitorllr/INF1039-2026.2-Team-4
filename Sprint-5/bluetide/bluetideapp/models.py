@@ -101,12 +101,13 @@ class Lotacao(models.Model):
 class Favorito(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="favoritos")
-    praia = models.ForeignKey(Praia, on_delete=models.CASCADE, related_name="favoritada_por")
+    # Slug do ponto em services/catalog.py, que é a lista de lugares que o app mostra.
+    ponto = models.SlugField(max_length=120)
     data_adicao = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["usuario", "praia"], name="favorito_unico"),
+            models.UniqueConstraint(fields=["usuario", "ponto"], name="favorito_unico"),
         ]
 
 
