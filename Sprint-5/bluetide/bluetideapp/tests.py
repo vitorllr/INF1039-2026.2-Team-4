@@ -335,6 +335,14 @@ class ViewTests(SimpleTestCase):
         for point in BEACH_POINTS:
             self.assertContains(response, f'cx="{point.map_x}" cy="{point.map_y}"')
 
+    def test_map_offers_navigation_controls_and_keeps_every_pin_linked(self):
+        response = self.client.get("/web/", {"perfil": "surf"})
+
+        for marker in ("data-map-zoom-in", "data-map-zoom-out", "data-map-reset", "data-map-svg", "js/mapa.js"):
+            self.assertContains(response, marker)
+        for point in BEACH_POINTS:
+            self.assertContains(response, f'href="/praias/{point.slug}/?perfil=surf"')
+
     def test_map_shows_red_pin_legend_and_only_recommendable_points_as_best(self):
         response = self.client.get("/web/")
 

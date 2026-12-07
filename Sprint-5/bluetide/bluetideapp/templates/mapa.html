@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Mapa de Ipanema | BlueTide{% endblock %}
 
@@ -27,8 +28,8 @@
 </div>
 
 <div class="map-layout">
-    <section class="coast-map" aria-label="Esquema geográfico aproximado da orla de Ipanema, não é mapa de navegação">
-        <svg class="coast-map-art" viewBox="0 0 3900 3000" role="group" aria-label="Postos de coleta distribuídos aproximadamente ao longo da costa">
+    <section class="coast-map" data-coast-map tabindex="0" aria-label="Esquema aproximado da orla de Ipanema, não é mapa de navegação. Arraste para mover, use os botões ou as teclas de seta, + e - para navegar.">
+        <svg class="coast-map-art" data-map-svg viewBox="0 0 3900 3000" role="group" aria-label="Postos de coleta distribuídos aproximadamente ao longo da costa">
             <rect width="3900" height="3000" fill="#e9dfc1" />
             <path d="M0 1420 C300 1395 420 1350 571 1336 C900 1287 1200 1244 1479 1236 C1750 1230 1920 1285 2142 1314 C2320 1337 2450 1325 2601 1325 C2880 1325 3090 1410 3325 1492 C3550 1570 3720 1600 3900 1620 L3900 3000 L0 3000 Z" fill="#cfe9e8" />
             <path d="M0 1420 C300 1395 420 1350 571 1336 C900 1287 1200 1244 1479 1236 C1750 1230 1920 1285 2142 1314 C2320 1337 2450 1325 2601 1325 C2880 1325 3090 1410 3325 1492 C3550 1570 3720 1600 3900 1620" fill="none" stroke="#fff7e5" stroke-width="120" />
@@ -45,6 +46,13 @@
             {% endwith %}
             {% endfor %}
         </svg>
+        <div class="map-controls" role="group" aria-label="Controles do mapa">
+            <button type="button" class="map-control" data-map-zoom-in aria-label="Aproximar">+</button>
+            <button type="button" class="map-control" data-map-zoom-out aria-label="Afastar">&minus;</button>
+            <button type="button" class="map-control map-control-reset" data-map-reset aria-label="Reiniciar o mapa">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg>
+            </button>
+        </div>
         <span class="map-label map-label-land">Ipanema</span>
         <span class="map-label map-label-water">Oceano Atlântico</span>
         <ul class="map-legend" aria-label="Legenda das cores">
@@ -69,4 +77,8 @@
         <a class="button-secondary" href="{% url 'pesquisa' %}?perfil={{ profile }}">Ver os 5 pontos</a>
     </aside>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/mapa.js' %}?v=20261123b"></script>
 {% endblock %}
