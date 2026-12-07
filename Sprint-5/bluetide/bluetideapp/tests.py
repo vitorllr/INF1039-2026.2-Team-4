@@ -1,6 +1,7 @@
 import io
 import json
 import math
+import re
 import tempfile
 from dataclasses import replace
 from pathlib import Path
@@ -357,7 +358,56 @@ class ViewTests(SimpleTestCase):
         self.assertContains(response, "map-pin-danger")
         self.assertContains(response, "Evite o banho")
         self.assertContains(response, "Legenda das cores")
-        self.assertEqual(response.content.decode().count("beach-card-head"), 2)
+        self.assertTrue(all(item["recommendation"].recommendable for item in response.context["best"]))
+
+    def test_map_lists_every_recommendable_point_in_ranking_order_for_each_profile(self):
+        for profile in ("tranquilo", "surf", "neutro"):
+            with self.subTest(profile=profile):
+                response = self.client.get("/web/", {"perfil": profile})
+                expected = [i for i in response.context["items"] if i["recommendation"].recommendable]
+                html = response.content.decode()
+                rows = re.findall(
+                    r'<li class="best-item">\s*<span class="best-position">(\d+)</span>.*?href="/praias/([^/]+)/',
+                    html,
+                    re.DOTALL,
+                )
+
+                self.assertGreater(len(expected), 2)
+                self.assertEqual(
+                    rows,
+                    [(str(n), i["conditions"].beach.slug) for n, i in enumerate(expected, 1)],
+                )
+                self.assertContains(response, f"{len(expected)} pontos recomendáveis")
+
+    def test_map_best_list_is_a_focusable_labelled_scroll_region(self):
+        html = self.client.get("/web/").content.decode()
+
+        self.assertRegex(html, r'<div class="best-scroll"[^>]*role="region"[^>]*aria-labelledby="best-title"[^>]*tabindex="0"')
+        self.assertIn('<h2 id="best-title">Melhores para você</h2>', html)
+
+    def test_map_best_list_explains_each_point_with_the_chosen_profile(self):
+        surf = self.client.get("/web/", {"perfil": "surf"})
+        calm = self.client.get("/web/", {"perfil": "tranquilo"})
+        neutral = self.client.get("/web/", {"perfil": "neutro"})
+
+        self.assertContains(surf, '<p class="best-reason">Faixa de ondas compatível com surf iniciante.</p>')
+        self.assertNotContains(calm, "surf iniciante.</p>")
+        self.assertContains(calm, 'class="best-reason"')
+        self.assertNotContains(neutral, 'class="best-reason"')
+        for response in (surf, calm, neutral):
+            self.assertContains(response, response.context["profile_priority"])
+
+    def test_missing_measurements_are_named_instead_of_leaving_a_bare_unit(self):
+        offline = replace(
+            FixtureConditionsProvider().fetch(BEACH_POINTS[1]), wave_height=None, wind_speed=None, rain_24h=None
+        )
+        with patch.object(ConditionsService, "get_many", return_value=[offline]):
+            for route in ("/web/", "/pesquisa/"):
+                with self.subTest(route=route):
+                    html = self.client.get(route).content.decode()
+
+                    self.assertNotRegex(html, r">\s*(Ondas )?(m|mm)\s*<")
+                    self.assertIn("Indisp.", html)
 
     def test_map_pin_color_tracks_recommendation_color(self):
         html = self.client.get("/web/").content.decode()

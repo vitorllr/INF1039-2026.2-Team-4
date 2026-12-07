@@ -1302,23 +1302,156 @@ label.settings-row {
     gap: 0.8rem;
 }
 
-.map-summary .beach-card:first-of-type {
-    border-color: #a6d5cb;
-    box-shadow: 0 16px 42px rgba(30, 138, 95, 0.13);
+.map-summary .card p:last-child {
+    margin-bottom: 0;
 }
 
-/* A coluna lateral é estreita: sem isso "Chuva 24h" e o valor em mm quebram. */
-.map-summary .metric {
-    padding: 0.6rem 0.5rem;
+.best-priority {
+    color: var(--ink-700);
 }
 
-.map-summary .metric-label {
-    letter-spacing: 0;
+.best-count {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: 0.84rem;
+    font-weight: 700;
 }
 
-.map-summary .metric-value {
-    font-size: 0.9rem;
+.best-frame {
+    position: relative;
+    min-width: 0;
+}
+
+.best-scroll {
+    max-height: clamp(18rem, 62vh, 36rem);
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    /* Deixa o item focado acima do aviso de "mais itens". */
+    scroll-padding-bottom: 3.5rem;
+    scrollbar-color: var(--tide-600) transparent;
+    scrollbar-width: thin;
+}
+
+.best-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.best-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.85rem;
+}
+
+.best-item + .best-item {
+    border-top: 1px solid var(--line);
+}
+
+.best-item:hover {
+    background: var(--foam-50);
+}
+
+.best-position {
+    display: grid;
+    flex: 0 0 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--white);
+    background: var(--ocean-900);
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.best-body {
+    min-width: 0;
+    flex: 1;
+}
+
+.best-body h3 {
+    margin-bottom: 0.1rem;
+    font-size: 0.95rem;
+}
+
+.best-body p {
+    margin: 0 0 0.35rem;
+}
+
+/* O link do nome cobre a linha inteira; o coração fica por cima. */
+.best-link::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+}
+
+.best-link:focus-visible {
+    outline: none;
+}
+
+.best-link:focus-visible::after {
+    outline: 3px solid var(--tide-600);
+    outline-offset: -3px;
+}
+
+/* O coração sai do fluxo para as medidas usarem a largura toda da linha. */
+.best-item .favorite-form,
+.best-item > .heart {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    z-index: 1;
+}
+
+.best-body h3,
+.best-body h3 + p {
+    padding-right: 3.2rem;
+}
+
+.best-body .best-reason {
+    margin: 0.4rem 0 0;
+    color: var(--ink-900);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.best-body .best-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.7rem;
+    margin: 0.25rem 0 0;
+    color: var(--ink-500);
+    font-size: 0.76rem;
+}
+
+.best-metrics span {
     white-space: nowrap;
+}
+
+.best-more {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    left: 1px;
+    display: none;
+    justify-content: center;
+    padding: 1.6rem 0.5rem 0.55rem;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    color: var(--ocean-900);
+    background: linear-gradient(transparent, var(--white) 65%);
+    font-size: 0.76rem;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.best-frame.has-more .best-more {
+    display: flex;
 }
 
 .area-selector {
@@ -1942,6 +2075,11 @@ label.settings-row {
 
     .footer-actions > * {
         flex: 1 1 auto;
+    }
+
+    /* Mais baixa no celular: o aviso de "mais itens" cabe na tela e sobra página para arrastar. */
+    .best-scroll {
+        max-height: clamp(16rem, 52vh, 28rem);
     }
 
     .coast-map {

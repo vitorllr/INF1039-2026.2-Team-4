@@ -57,6 +57,7 @@ class Recommendation:
     reasons: tuple[str, ...]
     blockers: tuple[str, ...]
     fit: int = 0
+    fit_reasons: tuple[str, ...] = ()
 
     @property
     def confidence_label(self) -> str:
@@ -138,6 +139,7 @@ def recommend(conditions: Conditions, profile: str, now=None) -> Recommendation:
         reasons=tuple(reasons + fit_reasons),
         blockers=(),
         fit=fit,
+        fit_reasons=tuple(fit_reasons),
     )
 
 

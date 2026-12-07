@@ -67,14 +67,18 @@
 
     // Favoritar recarrega a página; guarda a rolagem para a pessoa continuar onde estava.
     const scrollKey = "bluetide:rolagem";
+    const innerList = document.querySelector("[data-best-scroll]");
     document.querySelectorAll("form[action^='/favoritos/']").forEach((form) => {
         form.addEventListener("submit", () => {
-            sessionStorage.setItem(scrollKey, JSON.stringify([location.href, window.scrollY]));
+            sessionStorage.setItem(scrollKey, JSON.stringify([location.href, window.scrollY, innerList?.scrollTop]));
         });
     });
-    const [savedUrl, savedScroll] = JSON.parse(sessionStorage.getItem(scrollKey) || "[]");
+    const [savedUrl, savedScroll, savedListScroll] = JSON.parse(sessionStorage.getItem(scrollKey) || "[]");
     sessionStorage.removeItem(scrollKey);
-    if (savedUrl === location.href) window.scrollTo({ top: savedScroll, behavior: "instant" });
+    if (savedUrl === location.href) {
+        if (innerList) innerList.scrollTop = savedListScroll;
+        window.scrollTo({ top: savedScroll, behavior: "instant" });
+    }
 
     syncNavigationAccessibility(false);
 })();
