@@ -148,7 +148,7 @@ def rank(recommendations):
             not item["recommendation"].available,
             SEVERITY.get(item["recommendation"].color, 0),
             -item["recommendation"].fit,
-            _posto_number(item["conditions"].beach.posto),
+            _tie_break(item["conditions"].beach),
         ),
     )
 
@@ -157,9 +157,11 @@ def _days(count):
     return f"{count} dia" if count == 1 else f"{count} dias"
 
 
-def _posto_number(posto: str) -> int:
-    digits = "".join(char for char in posto if char.isdigit())
-    return int(digits) if digits else 0
+def _tie_break(beach):
+    """Postos primeiro, pela numeração; depois os pontos do INEA por praia."""
+    if beach.is_posto:
+        return (0, int("".join(char for char in beach.posto if char.isdigit())), "")
+    return (1, 0, f"{beach.name} {beach.posto}")
 
 
 def _classify_water(conditions, now):
