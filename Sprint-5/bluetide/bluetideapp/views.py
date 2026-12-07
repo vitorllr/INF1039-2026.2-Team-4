@@ -20,12 +20,15 @@ from .services.catalog import BEACH_POINTS, BEACH_POINTS_BY_SLUG, MAP_BOUNDS, RE
 from .services.providers import ConditionsService, is_demo_mode
 from .services.recommendations import (
     FRESH_WATER_DAYS,
+    LIGHT_WIND_KMH,
     MAX_WATER_DAYS,
     PROFILE_LABELS,
     PROFILE_PRIORITIES,
+    STRONG_WIND_KMH,
     normalize_profile,
     rank,
     recommend,
+    water_badge,
 )
 
 
@@ -49,11 +52,12 @@ def _age_label(observed_at, now):
     return f"há {age.days} dias"
 
 
-def _status_presentation(status):
-    return {
-        "propria": ("Água própria", "success"),
-        "impropria": ("Água imprópria", "danger"),
-    }.get(status, ("Sem boletim", "neutral"))
+def _wind_label(speed):
+    if speed is None:
+        return "Sem leitura de vento"
+    if speed <= LIGHT_WIND_KMH:
+        return "Vento leve"
+    return "Vento forte" if speed > STRONG_WIND_KMH else "Vento moderado"
 
 
 HISTORY_PRESENTATION = {
@@ -76,11 +80,21 @@ def _water_history(conditions, now):
                 "status": status,
                 "label": label,
                 "tone": tone,
+                "badge_tone": tone,
                 "age_days": (today - collected_on).days,
             }
         )
     valid = [row for row in rows if row["status"] in ("propria", "impropria")]
     proper = sum(1 for row in valid if row["status"] == "propria")
+    # A coleta mais recente é a do selo "agora": perde o verde junto com ele. As anteriores são registro.
+    tone = "warning"
+    if valid:
+        latest = valid[0]
+        latest["badge_tone"] = water_badge(latest["status"], latest["date"], today)[1]
+        if proper == len(valid):
+            tone = latest["badge_tone"]
+        elif proper == 0:
+            tone = "danger"
     streak = 0
     for row in valid:
         if row["status"] != valid[0]["status"]:
@@ -91,6 +105,7 @@ def _water_history(conditions, now):
         "valid_count": len(valid),
         "proper_count": proper,
         "improper_count": len(valid) - proper,
+        "tone": tone,
         "streak": streak,
         "streak_status": valid[0]["label"].lower() if valid else None,
         "oldest": rows[-1]["date"] if rows else None,
@@ -140,6 +155,9 @@ def _profile_context(profile):
     return {
         "profile": profile,
         "profile_label": PROFILE_LABELS[profile],
+        "profile_phrase": (
+            "sem preferência de perfil" if profile == "neutro" else f"para {PROFILE_LABELS[profile].lower()}"
+        ),
         "profiles": PROFILE_LABELS,
         "profile_priority": PROFILE_PRIORITIES[profile],
         "priorities": [(PROFILE_LABELS[key], PROFILE_PRIORITIES[key]) for key in PROFILE_LABELS],
@@ -155,14 +173,19 @@ def _dataset(request):
     for conditions in service.get_many(BEACH_POINTS, now=now):
         beach = conditions.beach
         recommendation = recommend(conditions, profile=profile, now=now)
-        water_label, water_tone = _status_presentation(conditions.water_status)
+        observed = conditions.water_observed_at
+        water_label, water_tone = water_badge(
+            conditions.water_status,
+            timezone.localtime(observed).date() if observed else None,
+            timezone.localtime(now).date(),
+        )
         items.append(
             {
                 "conditions": conditions,
                 "recommendation": recommendation,
                 "water_label": water_label,
                 "water_tone": water_tone,
-                "water_age": _age_label(conditions.water_observed_at, now),
+                "water_age": _age_label(observed, now),
                 "marine_age": _age_label(conditions.marine_observed_at, now),
                 "favorite": beach.slug in favorites,
             }
@@ -379,6 +402,7 @@ def detalhes(request, slug="ipanema-posto-9"):
     )
     if not context["is_demo"]:
         context["water_notice"] = _water_notice([context["item"]], timezone.now())
+    context["wind_label"] = _wind_label(context["item"]["conditions"].wind_speed)
     context["history"] = _water_history(context["item"]["conditions"], context["now"])
     return render(request, "detalhes.html", context)
 

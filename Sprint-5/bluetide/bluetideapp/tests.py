@@ -646,6 +646,96 @@ class IneaModeTests(IneaLiveMixin, SimpleTestCase):
         self.assertContains(response, "Coleta do INEA vencida em Zona Sul")
 
 
+class WaterBadgeTests(IneaLiveMixin, TestCase):
+    """O selo diz o dia da coleta e só fica verde enquanto ela vale."""
+
+    def set_water(self, status):
+        water = self.payload["points"]["inea-bc0003"]["water"]
+        water.update(status=status, collected_on="2026-11-18", history=[{"collected_on": "2026-11-18", "status": status}])
+        self.water_file.write_text(json.dumps(self.payload), encoding="utf-8")
+
+    def at(self, day, month=11):
+        return timezone.make_aware(datetime(2026, month, day, 9))
+
+    def test_proper_badge_has_the_date_and_follows_the_age_on_every_screen(self):
+        self.set_water("propria")
+        self.client.force_login(Usuario.objects.get(username="demo"))
+        Usuario.objects.get(username="demo").favoritos.create(ponto="inea-bc0003")
+        routes = ("/praias/inea-bc0003/", "/pesquisa/?q=BC0003", "/favoritos/")
+        for today, tone in ((self.at(27), "success"), (self.at(28), "warning"), (self.at(19, 12), "neutral")):
+            for route in routes:
+                with self.subTest(today=today, route=route):
+                    html = self.get(route, today).content.decode()
+
+                    self.assertRegex(html, rf'badge-{tone}">Própria em 18/11')
+
+    def test_detail_history_drops_green_with_the_badge(self):
+        self.set_water("propria")
+
+        fresh = self.get("/praias/inea-bc0003/", self.at(27)).content.decode()
+        old = self.get("/praias/inea-bc0003/", self.at(28)).content.decode()
+
+        self.assertIn('badge-success">1 de 1 própria', fresh)
+        self.assertIn('badge-success">Própria</span>', fresh)
+        self.assertNotIn("badge-success", old)
+        self.assertIn('badge-warning">1 de 1 própria', old)
+
+    def test_improper_badge_stays_red_however_old(self):
+        self.set_water("impropria")
+        for today in (self.at(19), self.at(28), self.at(25, 12)):
+            with self.subTest(today=today):
+                response = self.get("/praias/inea-bc0003/", today)
+
+                self.assertContains(response, 'badge-danger">Imprópria em 18/11')
+
+    def test_compare_names_the_collection_day(self):
+        self.set_water("propria")
+
+        response = self.get("/comparar/?ponto=inea-bc0003", self.at(28))
+
+        self.assertContains(response, "<strong>Própria em 18/11</strong>")
+
+
+@override_settings(BLUETIDE_DATA_MODE="demo")
+class WordingTests(SimpleTestCase):
+    def setUp(self):
+        self.client = Client(HTTP_HOST="127.0.0.1")
+
+    def test_rain_reason_uses_a_decimal_comma(self):
+        conditions = sprint9_conditions("propria", COLLECTED_15_10, 0.08, 9.0, False)
+
+        result = recommend(conditions, "tranquilo", now=SPRINT9_NOW)
+
+        self.assertIn("Chuva moderada (9 mm em 24 h, 0,08 mm na última hora).", result.reasons)
+
+    def test_wind_tile_describes_the_wind(self):
+        response = self.client.get("/praias/ipanema-posto-9/")
+
+        self.assertNotContains(response, "Valor necessário")
+        self.assertRegex(response.content.decode(), r"Vento (leve|moderado|forte)</p>")
+
+    def test_neutral_profile_reads_as_a_sentence(self):
+        for route in ("/praias/ipanema-posto-9/?perfil=neutro", "/pesquisa/?perfil=neutro"):
+            with self.subTest(route=route):
+                html = self.client.get(route).content.decode().lower()
+
+                self.assertNotIn("para sem preferência", html)
+                self.assertIn("sem preferência de perfil", html)
+
+    def test_missing_values_never_leave_a_bare_unit(self):
+        offline = replace(
+            FixtureConditionsProvider().fetch(BEACH_POINTS[0]),
+            wave_height=None, wave_period=None, sea_temperature=None, rain_24h=None, air_temperature=None,
+        )
+        with patch.object(ConditionsService, "get_many", lambda self, beaches, now=None: [offline]):
+            for route in (f"/praias/{BEACH_POINTS[0].slug}/", f"/comparar/?ponto={BEACH_POINTS[0].slug}"):
+                with self.subTest(route=route):
+                    html = self.client.get(route).content.decode()
+
+                    self.assertNotRegex(html, r">\s+(m|mm|°C)<")
+                    self.assertIn("- m<", html)
+
+
 TIDE_PERIOD_HOURS = 12.42
 
 
@@ -953,7 +1043,7 @@ class AlertTests(SimpleTestCase):
         history = ((date(2026, 11, 7), "impropria"), (date(2026, 11, 1), "propria"))
         items = [alert_item(beach, water_history=history) for beach in BEACH_POINTS]
 
-        alert = next(a for a in build_alerts(items, None, NOW) if a["badge"] == "Água ficou imprópria")
+        alert = next(a for a in build_alerts(items, None, NOW) if a["badge"] == "Ficou imprópria em 07/11")
 
         self.assertEqual(alert["title"], f"{len(BEACH_POINTS)} pontos ficaram impróprios")
         self.assertEqual(len(alert["links"]), len(BEACH_POINTS))
@@ -973,9 +1063,31 @@ class AlertTests(SimpleTestCase):
 
     def test_alerts_are_sorted_most_severe_first(self):
         items = [alert_item(beach) for beach in BEACH_POINTS]
-        order = [TONE_ORDER[a["tone"]] for a in build_alerts(items, None, NOW)]
+        order = [a["order"] for a in build_alerts(items, None, NOW)]
 
         self.assertEqual(order, sorted(order))
+
+
+    def test_proper_water_loses_green_after_the_limit_without_changing_place(self):
+        for collected, tone in ((date(2026, 10, 30), "success"), (date(2026, 10, 29), "warning"),
+                                (date(2026, 10, 8), "neutral")):
+            with self.subTest(collected=collected):
+                items = [alert_item(BEACH_POINTS[0], water_history=((collected, "propria"),))]
+
+                alert = next(a for a in build_alerts(items, None, NOW) if a["category"] == "agua")
+
+                self.assertEqual(alert["badge"], f"Própria em {collected:%d/%m}")
+                self.assertEqual(alert["tone"], tone)
+                self.assertEqual(alert["order"], TONE_ORDER["success"])
+                expected = "segue próprio" if tone == "success" else f"estava próprio em {collected:%d/%m}"
+                self.assertEqual(alert["title"], f"Posto 7 {expected}")
+
+    def test_old_improper_water_stays_danger(self):
+        items = [alert_item(BEACH_POINTS[0], water_history=((date(2026, 9, 1), "impropria"),))]
+
+        alert = next(a for a in build_alerts(items, None, NOW) if a["category"] == "agua")
+
+        self.assertEqual((alert["badge"], alert["tone"]), ("Imprópria em 01/09", "danger"))
 
 
 class AlertScreenTests(IneaLiveMixin, TestCase):

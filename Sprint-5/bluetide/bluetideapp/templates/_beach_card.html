@@ -9,7 +9,7 @@
         {% include "_favorite_button.html" %}
     </div>
 
-    <div><span class="badge badge-{{ item.water_tone }}">{{ item.water_label }} · {{ item.water_age }}</span></div>
+    <div><span class="badge badge-{{ item.water_tone }}">{{ item.water_label }}{% if c.water_observed_at %} · {{ item.water_age }}{% endif %}</span></div>
 
     <div class="metrics" aria-label="Condições resumidas">
         <div class="metric"><span class="metric-label">Ondas</span><span class="metric-value">{% if c.wave_height == None %}Indisp.{% else %}{{ c.wave_height|floatformat:1 }} m{% endif %}</span></div>
