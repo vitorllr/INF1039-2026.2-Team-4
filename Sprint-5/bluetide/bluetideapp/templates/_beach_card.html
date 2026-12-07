@@ -25,7 +25,7 @@
 
     <div class="beach-card-actions">
         <a class="button-secondary" href="{% url 'detalhes_praia' c.beach.slug %}?perfil={{ profile }}">Ver detalhes</a>
-        <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}">Comparar</a>
+        <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}&amp;regiao={% if c.beach.is_posto %}ipanema{% else %}{{ c.beach.region }}{% endif %}">Comparar</a>
     </div>
 </article>
 {% endwith %}

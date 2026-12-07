@@ -52,12 +52,14 @@ class FixtureConditionsProvider:
     def __init__(self, path: str | Path | None = None):
         default_path = Path(__file__).resolve().parent.parent / "fixtures" / "conditions.json"
         self.path = Path(path or default_path)
+        self._payload = None
 
     def fetch(self, beach: BeachPoint, now: datetime | None = None) -> Conditions:
         now = now or timezone.now()
-        with self.path.open(encoding="utf-8") as fixture_file:
-            payload = json.load(fixture_file)
-        raw = payload["points"].get(beach.slug, {})
+        if self._payload is None:
+            with self.path.open(encoding="utf-8") as fixture_file:
+                self._payload = json.load(fixture_file)
+        raw = self._payload["points"].get(beach.slug, {})
         water = raw.get("water", {})
         marine = raw.get("marine", {})
         return Conditions(
@@ -124,12 +126,19 @@ class OpenMeteoProvider:
         self.timeout = timeout or settings.BLUETIDE_HTTP_TIMEOUT
 
     def fetch(self, beach: BeachPoint, base: Conditions, now: datetime | None = None) -> Conditions:
+        return self.fetch_many([replace(base, beach=beach)], now=now)[0]
+
+    def fetch_many(self, bases: list[Conditions], now: datetime | None = None) -> list[Conditions]:
+        """Uma chamada de mar e uma de clima para todos os pontos."""
         now = now or timezone.now()
+        coordinates = {
+            "latitude": ",".join(str(base.beach.latitude) for base in bases),
+            "longitude": ",".join(str(base.beach.longitude) for base in bases),
+        }
         marine = self._request_json(
             MARINE_URL,
             {
-                "latitude": beach.latitude,
-                "longitude": beach.longitude,
+                **coordinates,
                 "current": "wave_height,wave_period,sea_surface_temperature,sea_level_height_msl",
                 "hourly": "sea_level_height_msl",
                 "past_days": 1,
@@ -140,8 +149,7 @@ class OpenMeteoProvider:
         weather = self._request_json(
             WEATHER_URL,
             {
-                "latitude": beach.latitude,
-                "longitude": beach.longitude,
+                **coordinates,
                 "current": "temperature_2m,wind_speed_10m,precipitation",
                 "hourly": "precipitation",
                 "past_days": 1,
@@ -149,6 +157,13 @@ class OpenMeteoProvider:
                 "timezone": "America/Sao_Paulo",
             },
         )
+        marine = marine if isinstance(marine, list) else [marine]
+        weather = weather if isinstance(weather, list) else [weather]
+        if not len(marine) == len(weather) == len(bases):
+            raise RuntimeError("Open-Meteo respondeu menos pontos do que o pedido")
+        return [self._merge(base, sea, sky, now) for base, sea, sky in zip(bases, marine, weather, strict=True)]
+
+    def _merge(self, base: Conditions, marine: dict, weather: dict, now: datetime) -> Conditions:
         marine_current = marine.get("current", {})
         weather_current = weather.get("current", {})
         observed_at = self._parse_time(marine_current.get("time")) or now
@@ -221,9 +236,45 @@ class ConditionsService:
         self.live_provider = live_provider or OpenMeteoProvider()
 
     def get(self, beach: BeachPoint, now: datetime | None = None) -> Conditions:
+        return self.get_many([beach], now=now)[0]
+
+    def get_many(self, beaches, now: datetime | None = None) -> list[Conditions]:
         now = now or timezone.now()
+        results, pending = {}, []
+        max_age = timedelta(seconds=settings.BLUETIDE_DATA_CACHE_SECONDS)
+        for beach in beaches:
+            base = self._base(beach, now)
+            cached = _LIVE_CACHE.get(beach.slug)
+            if base.origin == "fallback" or is_demo_mode():
+                results[beach.slug] = base
+            elif cached and now - cached[0] < max_age:
+                results[beach.slug] = cached[1]
+            else:
+                pending.append(base)
+        if pending:
+            results.update(self._live(pending, now))
+        return [results[beach.slug] for beach in beaches]
+
+    def _live(self, bases: list[Conditions], now: datetime) -> dict[str, Conditions]:
         try:
-            base = self.fixture_provider.fetch(beach, now=now)
+            fetched = self.live_provider.fetch_many(bases, now=now)
+        except (OSError, RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
+            error = f"Condições ao vivo indisponíveis: {exc}"
+            return {base.beach.slug: replace(base, origin="fallback", provider_error=error) for base in bases}
+        results = {}
+        for result in fetched:
+            if not settings.BLUETIDE_WATER_DATA_FILE:
+                result = replace(
+                    result,
+                    provider_error="Configure BLUETIDE_WATER_DATA_FILE com um boletim oficial atualizado.",
+                )
+            _LIVE_CACHE[result.beach.slug] = (now, result)
+            results[result.beach.slug] = result
+        return results
+
+    def _base(self, beach: BeachPoint, now: datetime) -> Conditions:
+        try:
+            return self.fixture_provider.fetch(beach, now=now)
         except (OSError, ValueError, KeyError) as exc:
             return Conditions(
                 beach=beach,
@@ -240,24 +291,4 @@ class ConditionsService:
                 wind_speed=None,
                 origin="fallback",
                 provider_error=f"Arquivo de água do INEA indisponível: {exc}",
-            )
-        if is_demo_mode():
-            return base
-        cached = _LIVE_CACHE.get(beach.slug)
-        if cached and now - cached[0] < timedelta(seconds=settings.BLUETIDE_DATA_CACHE_SECONDS):
-            return cached[1]
-        try:
-            result = self.live_provider.fetch(beach, base=base, now=now)
-            if not settings.BLUETIDE_WATER_DATA_FILE:
-                result = replace(
-                    result,
-                    provider_error="Configure BLUETIDE_WATER_DATA_FILE com um boletim oficial atualizado.",
-                )
-            _LIVE_CACHE[beach.slug] = (now, result)
-            return result
-        except (OSError, RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
-            return replace(
-                base,
-                origin="fallback",
-                provider_error=f"Condições ao vivo indisponíveis: {exc}",
             )

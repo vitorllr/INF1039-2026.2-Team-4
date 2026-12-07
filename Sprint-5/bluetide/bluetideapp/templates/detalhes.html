@@ -8,9 +8,12 @@
     <div class="detail-hero-text">
         <p class="eyebrow">{{ c.beach.neighborhood }}</p>
         <h1>{{ c.beach.display_name }}</h1>
-        <p>{{ c.beach.summary }}</p>
+        <p>{{ c.beach.summary }}{% if c.beach.approximate %} Posição no mapa aproximada.{% endif %}</p>
     </div>
-    {% include "_favorite_button.html" with labelled=True %}
+    <div class="detail-hero-actions">
+        <a class="button-secondary" href="{% url 'mapa_web' %}?perfil={{ profile }}&amp;regiao={% if c.beach.is_posto %}ipanema{% else %}{{ c.beach.region }}{% endif %}">Ver no mapa</a>
+        {% include "_favorite_button.html" with labelled=True %}
+    </div>
 </section>
 
 {% include "_data_notice.html" %}
@@ -50,12 +53,12 @@
         {% endif %}
         <div class="source-stack">
             <div class="source-row"><strong>Água</strong><span>{{ c.water_source }} · {{ item.water_age }}</span></div>
-            {% if c.water_point %}<div class="source-row"><strong>Ponto do INEA</strong><span>{{ c.water_point|capfirst }}. É o ponto mais próximo, não o posto exato.</span></div>{% endif %}
+            {% if c.water_point %}<div class="source-row"><strong>Ponto do INEA</strong><span>{{ c.water_point|capfirst }}.{% if c.beach.is_posto %} É o ponto mais próximo, não o posto exato.{% endif %}</span></div>{% endif %}
             <div class="source-row"><strong>Maré</strong><span>{% if c.high_tide == None %}Sem dado{% if c.tide_note %} · {{ c.tide_note }}{% endif %}{% elif c.high_tide %}Alta{% else %}Não alta{% endif %}</span></div>
             <div class="source-row"><strong>Mar e clima</strong><span>{% if c.origin == 'live' %}Open-Meteo{% elif c.origin == 'fallback' %}Apoio local{% else %}Demonstração local{% endif %} · {{ item.marine_age }}</span></div>
         </div>
         <div class="footer-actions">
-            <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}">Comparar ponto</a>
+            <a class="button" href="{% url 'comparar' %}?perfil={{ profile }}&amp;regiao={% if c.beach.is_posto %}ipanema{% else %}{{ c.beach.region }}{% endif %}">Comparar ponto</a>
         </div>
     </aside>
 </div>
