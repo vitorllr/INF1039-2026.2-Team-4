@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar | BlueTide{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <div>
+        <p class="eyebrow">Sua conta</p>
+        <h1>Entrar no BlueTide</h1>
+        <p>Entre para ver seu perfil, favoritos e alertas. O mapa e a busca continuam abertos.</p>
+    </div>
+</header>
+
+<section class="card login-card" aria-labelledby="entrar">
+    <h2 id="entrar">Entrar</h2>
+    <form method="post" class="login-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <p class="form-error" role="alert">Usuário ou senha incorretos. Confira os dados e tente de novo.</p>
+        {% endif %}
+        <label for="id_username">Usuário</label>
+        <input id="id_username" name="username" type="text" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+        <label for="id_password">Senha</label>
+        <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="button" type="submit">Entrar</button>
+    </form>
+    <p class="small muted">Para a demonstração, use o usuário <strong>demo</strong> e a senha <strong>bluetide-demo</strong>.</p>
+</section>
+{% endblock %}

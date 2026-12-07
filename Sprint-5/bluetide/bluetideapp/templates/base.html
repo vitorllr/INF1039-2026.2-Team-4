@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=20261125">
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=20261207f">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -49,6 +49,15 @@
             </nav>
 
             <div class="sidebar-footer">
+                <div class="account-block">
+                <p class="eyebrow">Conta</p>
+                {% if user.is_authenticated %}
+                <p class="small muted account-name">{{ user.nome|default:user.username }}</p>
+                <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet-link quiet-button" type="submit">Sair</button></form>
+                {% else %}
+                <a class="quiet-link" href="{% url 'login' %}">Entrar</a>
+                {% endif %}
+                </div>
                 <p class="eyebrow">Apoio</p>
                 <a class="quiet-link" href="{% url 'alertas' %}">Alertas</a>
                 <a class="quiet-link" href="{% url 'duvidas' %}">Dúvidas frequentes</a>
@@ -64,7 +73,14 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                 </button>
                 <a class="brand brand-compact" href="{% url 'mapa_web' %}">BlueTide</a>
-                <a class="avatar" href="{% url 'perfil' %}" aria-label="Abrir perfil de Pedro">PS</a>
+                <div class="header-account">
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet-link quiet-button" type="submit">Sair</button></form>
+                    <a class="avatar" href="{% url 'perfil' %}" aria-label="Abrir perfil de Pedro">PS</a>
+                    {% else %}
+                    <a class="quiet-link" href="{% url 'login' %}">Entrar</a>
+                    {% endif %}
+                </div>
             </header>
 
             <main id="conteudo" class="page-frame" tabindex="-1">
@@ -92,7 +108,7 @@
         </nav>
     </div>
     {% endwith %}
-    <script src="{% static 'js/app.js' %}?v=20261108" defer></script>
+    <script src="{% static 'js/app.js' %}?v=20261207e" defer></script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

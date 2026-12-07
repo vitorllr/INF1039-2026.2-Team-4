@@ -1,22 +1,26 @@
 {% extends "base.html" %}
 
-{% block title %}Comparar Ipanema | BlueTide{% endblock %}
+{% block title %}Comparar pontos | BlueTide{% endblock %}
 
 {% block content %}
 <header class="page-heading">
     <div>
         <p class="eyebrow">Decisão lado a lado</p>
-        <h1>Comparar Ipanema</h1>
+        <h1>Comparar {{ area_label }}</h1>
         <p>A mesma régua é aplicada a todos os pontos. Sem recomendação significa que o mínimo de segurança ou qualidade não foi atendido.</p>
     </div>
 </header>
 
 {% include "_data_notice.html" %}
 
+<nav class="area-selector" aria-label="Escolher região para comparar">
+    {% for value, label in areas.items %}<a class="profile-link {% if area == value %}is-active{% endif %}" href="?perfil={{ profile }}&amp;regiao={{ value }}"{% if area == value %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
 <div class="section-heading">
     <div><p class="eyebrow">Perfil de hoje</p><h2>{{ profile_label }}</h2></div>
     <div class="profile-selector" role="group" aria-label="Escolher perfil de recomendação">
-        {% for value, label in profiles.items %}<a class="profile-link {% if profile == value %}is-active{% endif %}" href="?perfil={{ value }}">{{ label }}</a>{% endfor %}
+        {% for value, label in profiles.items %}<a class="profile-link {% if profile == value %}is-active{% endif %}" href="?perfil={{ value }}{% if selected_query %}&amp;{{ selected_query }}{% elif area %}&amp;regiao={{ area }}{% endif %}">{{ label }}</a>{% endfor %}
     </div>
 </div>
 
@@ -24,7 +28,10 @@
     {% for item in items %}
     {% with c=item.conditions r=item.recommendation %}
     <article class="card comparison-card {% if forloop.first and r.recommendable %}is-best{% endif %}">
-        <div><p class="eyebrow">{{ c.beach.neighborhood }}</p><h2>{{ c.beach.posto }}</h2><p class="small muted">{{ c.beach.summary }}</p></div>
+        <div class="beach-card-head">
+            <div><p class="eyebrow">{{ c.beach.neighborhood }}</p><h2>{% if c.beach.is_posto %}{{ c.beach.posto }}{% else %}{{ c.beach.display_name }}{% endif %}</h2><p class="small muted">{{ c.beach.summary }}</p></div>
+            {% include "_favorite_button.html" %}
+        </div>
         <div class="recommendation recommendation-{{ r.tone }}"><span class="badge badge-{{ r.tone }}">{{ r.label }}</span><p>{{ r.summary }}</p></div>
         <div class="compare-row"><span>Qualidade</span><strong>{{ item.water_label }}</strong></div>
         <div class="compare-row"><span>Boletim</span><strong>{{ item.water_age }}</strong></div>

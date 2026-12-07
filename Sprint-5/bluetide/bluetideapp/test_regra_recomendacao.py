@@ -13,7 +13,8 @@ Rodar só este arquivo:
 import importlib.util
 import itertools
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone as dt_timezone
+from datetime import datetime, timedelta
+from datetime import timezone as dt_timezone
 from pathlib import Path
 
 from django.test import SimpleTestCase
@@ -23,7 +24,6 @@ from .services import recommendations as regra
 from .services.catalog import BEACH_POINTS
 from .services.providers import FixtureConditionsProvider
 from .services.recommendations import rank, recommend
-
 
 AGORA = timezone.make_aware(datetime(2026, 10, 19, 10, 0))
 CHUVA_LIDA_HA_20_MIN = AGORA - timedelta(minutes=20)

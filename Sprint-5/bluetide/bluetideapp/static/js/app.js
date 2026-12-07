@@ -39,12 +39,42 @@
         }
     });
 
+    const syncAlertFeed = () => {
+        const feed = document.querySelector("[data-alert-feed]");
+        if (!feed) return;
+        const hidden = new Set(
+            [...document.querySelectorAll("[data-alert-toggle]")]
+                .filter((toggle) => toggle.getAttribute("aria-pressed") !== "true")
+                .map((toggle) => toggle.dataset.alertToggle)
+        );
+        const cards = feed.querySelectorAll("[data-alert-category]");
+        let visible = 0;
+        cards.forEach((card) => {
+            card.hidden = hidden.has(card.dataset.alertCategory);
+            if (!card.hidden) visible += 1;
+        });
+        const empty = feed.querySelector("[data-alert-empty]");
+        if (empty) empty.hidden = cards.length === 0 || visible > 0;
+    };
+
     document.querySelectorAll("[data-toggle]").forEach((button) => {
         button.addEventListener("click", () => {
             const pressed = button.getAttribute("aria-pressed") === "true";
             button.setAttribute("aria-pressed", String(!pressed));
+            syncAlertFeed();
         });
     });
+
+    // Favoritar recarrega a página; guarda a rolagem para a pessoa continuar onde estava.
+    const scrollKey = "bluetide:rolagem";
+    document.querySelectorAll("form[action^='/favoritos/']").forEach((form) => {
+        form.addEventListener("submit", () => {
+            sessionStorage.setItem(scrollKey, JSON.stringify([location.href, window.scrollY]));
+        });
+    });
+    const [savedUrl, savedScroll] = JSON.parse(sessionStorage.getItem(scrollKey) || "[]");
+    sessionStorage.removeItem(scrollKey);
+    if (savedUrl === location.href) window.scrollTo({ top: savedScroll, behavior: "instant" });
 
     syncNavigationAccessibility(false);
 })();

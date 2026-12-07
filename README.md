@@ -89,7 +89,6 @@ Outras variáveis de ambiente (todas opcionais no desenvolvimento) estão explic
 O INEA não tem API: ele publica um PDF com o histórico das coletas. Este comando baixa o PDF mais recente e regrava `bluetideapp/data/agua_inea.json`. Se algo der errado, o arquivo anterior é mantido.
 
 ```bash
-pip install -r requirements-inea.txt
 python manage.py atualizar_agua_inea
 ```
 
