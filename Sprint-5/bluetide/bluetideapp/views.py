@@ -13,6 +13,8 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from .forms import PerfilForm
+from .models import Usuario
 from .services.alerts import build_alerts
 from .services.catalog import BEACH_POINTS, BEACH_POINTS_BY_SLUG, MAP_BOUNDS, REGIONS, project
 from .services.providers import ConditionsService, is_demo_mode
@@ -126,6 +128,14 @@ def _water_notice(items, now):
     return {**notice, "level": level, "age_days": age_days, "oldest": oldest, "regions": regions}
 
 
+def _requested_profile(request):
+    if request.GET.get("perfil") in PROFILE_LABELS:
+        return request.GET["perfil"]
+    if request.user.is_authenticated:
+        return normalize_profile(request.user.perfil_praia)
+    return normalize_profile(None)
+
+
 def _profile_context(profile):
     return {
         "profile": profile,
@@ -138,7 +148,7 @@ def _profile_context(profile):
 
 def _dataset(request):
     now = timezone.now()
-    profile = normalize_profile(request.GET.get("perfil"))
+    profile = _requested_profile(request)
     service = ConditionsService()
     favorites = _favorite_slugs(request.user)
     items = []
@@ -210,7 +220,11 @@ def _in_area(beach, area):
 
 def _selected_area(request):
     area = request.GET.get("regiao")
-    return area if area in _map_areas() else "ipanema"
+    if area in _map_areas():
+        return area
+    if request.user.is_authenticated and request.user.regiao_padrao in _map_areas():
+        return request.user.regiao_padrao
+    return "ipanema"
 
 
 def mapa_web(request):
@@ -289,8 +303,16 @@ def pesquisa(request):
 
 @login_required
 def perfil(request):
-    profile = normalize_profile(request.GET.get("perfil"))
-    context = _profile_context(profile)
+    if request.method == "POST":
+        form = PerfilForm(request.POST, instance=Usuario.objects.get(pk=request.user.pk))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Preferências salvas.")
+            return redirect("perfil")
+    else:
+        form = PerfilForm(instance=request.user)
+    context = _profile_context(normalize_profile(request.user.perfil_praia))
+    context["form"] = form
     context["favorite_count"] = len(_favorite_slugs(request.user))
     return render(request, "perfil.html", context)
 
@@ -340,7 +362,7 @@ def alertas(request):
 
 
 def filtros(request):
-    context = _profile_context(normalize_profile(request.GET.get("perfil")))
+    context = _profile_context(_requested_profile(request))
     context["statuses"] = _selected_statuses(request)
     context["regions"] = _selected_regions(request)
     context["region_options"] = REGIONS
