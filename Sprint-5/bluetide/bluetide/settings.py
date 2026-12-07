@@ -142,6 +142,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = 'bluetideapp.Usuario'
 
+# Login simples: perfil, favoritos e alertas pedem sessão; o resto do app segue público.
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "mapa_web"
+LOGOUT_REDIRECT_URL = "login"
+
 # By default the app shows real INEA water quality (bluetideapp/data/agua_inea.json,
 # refreshed by `manage.py atualizar_agua_inea`) with live Open-Meteo sea and weather.
 # BLUETIDE_DATA_MODE=demo switches to the deterministic fixture used by tests and the demo video.
@@ -150,4 +155,4 @@ BLUETIDE_HTTP_TIMEOUT = float(os.getenv("BLUETIDE_HTTP_TIMEOUT", "4.0"))
 BLUETIDE_WATER_DATA_FILE = os.getenv(
     "BLUETIDE_WATER_DATA_FILE", str(BASE_DIR / "bluetideapp" / "data" / "agua_inea.json")
 )
-BLUETIDE_DATA_CACHE_SECONDS = int(os.getenv("BLUETIDE_DATA_CACHE_SECONDS", "300"))
+BLUETIDE_DATA_CACHE_SECONDS = int(os.getenv("BLUETIDE_DATA_CACHE_SECONDS", "900"))

@@ -1,22 +1,27 @@
 import io
 import json
+import math
 import tempfile
 from dataclasses import replace
 from pathlib import Path
 from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
-from django.test import Client, SimpleTestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
+from .models import Usuario
 from .services import inea
-from .services.catalog import BEACH_POINTS
+from .services.catalog import BEACH_POINTS, MAP_BOUNDS, POSTOS, project
+from .services import providers
+from .services.inea_pdf import ler_texto_do_boletim
 from .services.providers import (
     ConditionsService,
     FixtureConditionsProvider,
     OpenMeteoProvider,
 )
 from .services.recommendations import rank, recommend
+from .services.tide import is_high_tide, read_tide_from_hourly
 
 
 NOW = timezone.make_aware(datetime(2026, 11, 8, 12, 0))
@@ -146,14 +151,14 @@ class RecommendationTests(SimpleTestCase):
         self.assertEqual([i["conditions"].beach.posto for i in rank(items)], ["Posto 8", "Posto 11"])
 
     def test_map_positions_follow_geographic_coordinates(self):
-        points_west_to_east = sorted(BEACH_POINTS, key=lambda point: point.longitude)
-        points_north_to_south = sorted(BEACH_POINTS, key=lambda point: point.latitude, reverse=True)
+        points_west_to_east = sorted(POSTOS, key=lambda point: point.longitude)
+        points_north_to_south = sorted(POSTOS, key=lambda point: point.latitude, reverse=True)
 
         self.assertEqual([point.posto for point in points_west_to_east], ["Posto 11", "Posto 10", "Posto 9", "Posto 8", "Posto 7"])
         self.assertEqual(sorted(point.map_x for point in points_west_to_east), [point.map_x for point in points_west_to_east])
         self.assertEqual(sorted(point.map_y for point in points_north_to_south), [point.map_y for point in points_north_to_south])
-        self.assertLess(max(point.map_y for point in BEACH_POINTS) - min(point.map_y for point in BEACH_POINTS), 300)
-        self.assertGreater(max(point.map_x for point in BEACH_POINTS) - min(point.map_x for point in BEACH_POINTS), 2700)
+        self.assertLess(max(point.map_y for point in POSTOS) - min(point.map_y for point in POSTOS), 300)
+        self.assertGreater(max(point.map_x for point in POSTOS) - min(point.map_x for point in POSTOS), 250)
 
 
 class FakeResponse(io.BytesIO):
@@ -213,7 +218,7 @@ class ProviderTests(SimpleTestCase):
         live_provider = type(
             "FailingProvider",
             (),
-            {"fetch": lambda *args, **kwargs: (_ for _ in ()).throw(OSError("timeout"))},
+            {"fetch_many": lambda *args, **kwargs: (_ for _ in ()).throw(OSError("timeout"))},
         )()
         service = ConditionsService(live_provider=live_provider)
 
@@ -228,7 +233,7 @@ class ProviderTests(SimpleTestCase):
             FixtureConditionsProvider().fetch(BEACH_POINTS[2], now=NOW),
             origin="live",
         )
-        live_provider = type("LiveProvider", (), {"fetch": lambda *args, **kwargs: live_result})()
+        live_provider = type("LiveProvider", (), {"fetch_many": lambda *args, **kwargs: [live_result]})()
         service = ConditionsService(live_provider=live_provider)
 
         conditions = service.get(BEACH_POINTS[2], now=NOW)
@@ -248,10 +253,7 @@ class ViewTests(SimpleTestCase):
             "/",
             "/web/",
             "/pesquisa/",
-            "/perfil/",
-            "/favoritos/",
             "/faq/",
-            "/alertas/",
             "/filtros/",
             "/comparar/",
             "/detalhes/",
@@ -262,11 +264,49 @@ class ViewTests(SimpleTestCase):
             with self.subTest(route=route):
                 self.assertEqual(self.client.get(route).status_code, 200)
 
+    def test_personal_routes_redirect_to_login_without_session(self):
+        for route in ("/perfil/", "/favoritos/", "/alertas/"):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertRedirects(
+                    response, f"/entrar/?next={route}", fetch_redirect_response=False
+                )
+
     def test_search_filters_without_client_side_script(self):
         response = self.client.get("/pesquisa/", {"q": "Posto 8"})
 
         self.assertContains(response, "Posto 8")
         self.assertNotContains(response, "Posto 9")
+
+    def test_status_filter_keeps_only_matching_points(self):
+        everything = self.client.get("/pesquisa/").context["items"]
+        colors = {i["recommendation"].color for i in everything}
+        self.assertGreater(len(colors), 1, "fixture precisa de mais de uma cor")
+        response = self.client.get("/pesquisa/", {"status": "atencao"})
+        items = response.context["items"]
+        self.assertTrue(items)
+        self.assertEqual({i["recommendation"].color for i in items}, {"amarelo"})
+
+    def test_combined_status_filters_and_search(self):
+        both = self.client.get("/pesquisa/", {"status": ["propria", "atencao"]}).context["items"]
+        self.assertEqual({i["recommendation"].color for i in both} - {"verde", "amarelo"}, set())
+        only = self.client.get("/pesquisa/", {"status": ["propria", "atencao"], "q": "Posto 8"}).context["items"]
+        self.assertTrue(all("Posto 8" in i["conditions"].beach.display_name for i in only))
+
+    def test_unknown_status_is_ignored_and_empty_state_is_shown(self):
+        total = len(self.client.get("/pesquisa/").context["items"])
+        self.assertEqual(len(self.client.get("/pesquisa/", {"status": "xyz"}).context["items"]), total)
+        response = self.client.get("/pesquisa/", {"status": "propria", "q": "zzz"})
+        self.assertContains(response, "Nenhum ponto combina com os filtros")
+
+    def test_filter_page_keeps_selected_state(self):
+        response = self.client.get("/filtros/", {"status": "atencao", "perfil": "surf", "q": "Posto 8"})
+        html = response.content.decode()
+        self.assertRegex(html, r'value="atencao"[^>]*checked')
+        self.assertNotRegex(html, r'value="propria"[^>]*checked')
+        self.assertRegex(html, r'value="surf"[^>]*checked')
+        self.assertNotRegex(html, r'value="tranquilo"[^>]*checked')
+        self.assertContains(response, 'name="q" value="Posto 8"')
 
     def test_profile_changes_explanation(self):
         response = self.client.get("/praias/ipanema-posto-9/", {"perfil": "surf"})
@@ -295,7 +335,15 @@ class ViewTests(SimpleTestCase):
 
         self.assertContains(response, "não é mapa de navegação")
         for point in BEACH_POINTS:
-            self.assertContains(response, f'cx="{point.map_x}" cy="{point.map_y}"')
+            self.assertContains(response, f'data-x="{point.map_x}" data-y="{point.map_y}"')
+
+    def test_map_offers_navigation_controls_and_keeps_every_pin_linked(self):
+        response = self.client.get("/web/", {"perfil": "surf"})
+
+        for marker in ("data-map-zoom-in", "data-map-zoom-out", "data-map-reset", "data-map-svg", "js/mapa.js"):
+            self.assertContains(response, marker)
+        for point in BEACH_POINTS:
+            self.assertContains(response, f'href="/praias/{point.slug}/?perfil=surf"')
 
     def test_map_shows_red_pin_legend_and_only_recommendable_points_as_best(self):
         response = self.client.get("/web/")
@@ -313,13 +361,111 @@ class ViewTests(SimpleTestCase):
         self.assertIn("map-pin-danger", html)
 
 
+BULLETIN_TEXT = """BOLETIM DE BALNEABILIDADE DE PRAIAS - PAQUETÁ - Nº44 - 01 de DEZEMBRO de 2026
+Imbuca IU0000 Em frente à Rua Frei Leopoldo Imprópria
+Imprópria
+BC0001 Em frente à Rua Uçá Imprópria Imprópria
+Bica
+BC0003 Em frente à Rua Henrique Lacombe Própria Própria
+Balneabilidade Imprópria
+"""
+
+
+@override_settings(BLUETIDE_DATA_MODE="demo")
+class AllIneaPointsTests(SimpleTestCase):
+    def setUp(self):
+        self.client = Client(HTTP_HOST="127.0.0.1")
+
+    def test_catalog_covers_every_published_point_once(self):
+        published = json.loads((inea.POINTS_MAP_PATH.parent / "pontos_inea.json").read_text(encoding="utf-8"))["pontos"]
+        postos_map = json.loads(inea.POINTS_MAP_PATH.read_text(encoding="utf-8"))["postos"]
+        own = [point.inea_code for point in BEACH_POINTS if not point.is_posto]
+        through_postos = {spec["ponto"] for spec in postos_map.values()}
+
+        self.assertEqual(len(published), 61)
+        self.assertEqual(sorted(own + list(through_postos)), sorted(point["codigo"] for point in published))
+        self.assertEqual(len({point.slug for point in BEACH_POINTS}), len(BEACH_POINTS))
+
+    def test_every_point_fits_inside_the_drawing(self):
+        width, height = project(MAP_BOUNDS["south"], MAP_BOUNDS["east"])
+        for point in BEACH_POINTS:
+            self.assertTrue(0 < point.map_x < width and 0 < point.map_y < height, point.slug)
+
+    def test_every_point_has_a_detail_page_and_demo_data(self):
+        for point in BEACH_POINTS:
+            response = self.client.get(f"/praias/{point.slug}/")
+            self.assertContains(response, point.region_label if not point.is_posto else point.posto)
+            self.assertNotContains(response, "Boletim não informado")
+
+    def test_search_finds_beach_region_and_inea_code_without_accents(self):
+        for query, expected in (("paqueta", "inea-iu0000"), ("GLORIA", "inea-fl008"), ("cp005", "inea-cp005")):
+            self.assertContains(self.client.get("/pesquisa/", {"q": query}), f"/praias/{expected}/")
+
+    def test_region_filter_narrows_the_list(self):
+        response = self.client.get("/pesquisa/", {"regiao": "paqueta"})
+
+        self.assertContains(response, "9 pontos encontrados")
+        self.assertNotContains(response, "/praias/ipanema-posto-9/")
+
+    def test_compare_shows_one_area_at_a_time(self):
+        default = self.client.get("/comparar/").content.decode()
+        island = self.client.get("/comparar/", {"regiao": "ilha"}).content.decode()
+
+        self.assertEqual(default.count("comparison-card "), 5)
+        self.assertEqual(island.count("comparison-card "), 13)
+
+    def test_map_offers_every_area_and_opens_the_requested_one(self):
+        response = self.client.get("/web/", {"regiao": "paqueta"})
+
+        self.assertContains(response, 'data-area="paqueta" data-width=')
+        self.assertContains(response, f'Ver os {len(BEACH_POINTS)} pontos')
+        for key in ("ipanema", "zona-sul", "baia", "oeste", "ilha", "paqueta", "todos"):
+            self.assertContains(response, f'data-area="{key}"')
+
+
+class BulletinTests(SimpleTestCase):
+    def test_bulletin_reads_date_and_status_per_code(self):
+        points = ler_texto_do_boletim(BULLETIN_TEXT)
+
+        self.assertEqual(points["IU0000"]["coletas"], [(date(2026, 12, 1), "impropria")])
+        self.assertEqual(points["BC0001"]["coletas"][0][1], "impropria")
+        self.assertEqual(points["BC0003"]["coletas"][0][1], "propria")
+
+    def test_bulletin_without_date_is_rejected(self):
+        with self.assertRaises(ValueError):
+            ler_texto_do_boletim("sem título")
+
+    def test_bulletin_link_must_be_unique(self):
+        html = '<a href="https://x/Paqueta-01-12-26.pdf">Boletim</a><a href="https://x/paqueta_historico.pdf">2026</a>'
+
+        self.assertEqual(inea.find_bulletin_url(html, "Paqueta"), "https://x/Paqueta-01-12-26.pdf")
+        with self.assertRaises(inea.IneaError):
+            inea.find_bulletin_url(html, "Ilha-do-Governador")
+
+
+class LiveBatchTests(SimpleTestCase):
+    @override_settings(BLUETIDE_DATA_MODE="live", BLUETIDE_WATER_DATA_FILE=str(inea.WATER_FILE_PATH))
+    @patch("bluetideapp.services.providers.urlopen")
+    def test_all_points_cost_two_requests(self, mocked_urlopen):
+        payload = json.dumps([{"current": {}, "hourly": {}} for _ in BEACH_POINTS]).encode()
+        mocked_urlopen.side_effect = [FakeResponse(payload), FakeResponse(payload)]
+        providers._LIVE_CACHE.clear()
+        self.addCleanup(providers._LIVE_CACHE.clear)
+
+        results = ConditionsService().get_many(BEACH_POINTS, now=NOW)
+
+        self.assertEqual(mocked_urlopen.call_count, 2)
+        self.assertEqual([r.beach for r in results], list(BEACH_POINTS))
+        self.assertTrue(all(r.origin == "live" for r in results))
+
+
 def inea_points(last_status="impropria", last_date=date(2026, 11, 18)):
     point = {"praia": "Ipanema", "localizacao": "Em frente à Rua Joana Angélica"}
     points = {
         f"XX{n:03d}": {**point, "coletas": [(date(2026, 11, 11), "propria"), (last_date, "nao_realizada")]}
         for n in range(30)
     }
-    for code in ("AR000", "IP006", "IP010", "LB003"):
+    for code in ["AR000", "IP006", "IP010", "LB003"] + [p.inea_code for p in BEACH_POINTS if not p.is_posto]:
         points[code] = {**point, "coletas": [(date(2026, 11, 11), "propria"), (last_date, last_status)]}
     return points
 
@@ -365,13 +511,13 @@ class IneaGeneratorTests(SimpleTestCase):
             self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"ok": True})
             self.assertEqual([p.name for p in Path(folder).iterdir()], ["agua.json"])
 
-    def test_committed_file_covers_every_posto_with_a_real_collection_date(self):
+    def test_committed_file_covers_every_point_with_a_real_collection_date(self):
         data = json.loads(inea.WATER_FILE_PATH.read_text(encoding="utf-8"))
 
         self.assertEqual(set(data["points"]), {point.slug for point in BEACH_POINTS})
         for point in data["points"].values():
             date.fromisoformat(point["water"]["collected_on"])
-            self.assertTrue(point["water"]["source"].startswith("INEA, coleta de "))
+            self.assertRegex(point["water"]["source"], r"^INEA, (coleta|boletim) de ")
 
 
 class IneaModeTests(SimpleTestCase):
@@ -392,7 +538,7 @@ class IneaModeTests(SimpleTestCase):
         self.water_file.write_text(json.dumps(self.payload), encoding="utf-8")
 
     def get(self, route, today):
-        failing = type("Offline", (), {"fetch": lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))})()
+        failing = type("Offline", (), {"fetch_many": lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))})()
         with (
             override_settings(BLUETIDE_DATA_MODE="live", BLUETIDE_WATER_DATA_FILE=str(self.water_file)),
             patch("django.utils.timezone.now", return_value=today),
@@ -424,10 +570,264 @@ class IneaModeTests(SimpleTestCase):
         response = self.get("/web/", timezone.make_aware(datetime(2026, 11, 30, 9)))
 
         self.assertContains(response, 'data-water-notice="old"')
-        self.assertContains(response, "Coleta do INEA antiga")
+        self.assertContains(response, "Coleta do INEA antiga em Zona Sul")
+
+    def test_detail_warns_only_about_its_own_collection(self):
+        payload = json.loads(self.water_file.read_text(encoding="utf-8"))
+        payload["points"]["inea-iu0000"]["water"]["collected_on"] = "2026-11-01"
+        self.water_file.write_text(json.dumps(payload), encoding="utf-8")
+        today = timezone.make_aware(datetime(2026, 11, 23, 9))
+
+        self.assertContains(self.get("/web/", today), "Coleta do INEA antiga em Paquetá")
+        self.assertNotContains(self.get("/praias/ipanema-posto-8/", today), 'data-water-notice="old"')
 
     def test_expired_collection_is_flagged(self):
         response = self.get("/web/", timezone.make_aware(datetime(2026, 12, 25, 9)))
 
         self.assertContains(response, 'data-water-notice="expired"')
-        self.assertContains(response, "Coleta do INEA vencida")
+        self.assertContains(response, "Coleta do INEA vencida em Zona Sul")
+
+
+TIDE_PERIOD_HOURS = 12.42
+
+
+def hourly_tide_payload(now, phase, hours_before=24, hours_after=24):
+    current_hour = timezone.localtime(now).replace(minute=0, second=0, microsecond=0, tzinfo=None)
+    times, heights = [], []
+    for k in range(-hours_before, hours_after + 1):
+        times.append((current_hour + timedelta(hours=k)).isoformat(timespec="minutes"))
+        heights.append(round(0.6 * math.cos(2 * math.pi * k / TIDE_PERIOD_HOURS + phase), 3))
+    return {"hourly": {"time": times, "sea_level_height_msl": heights}}
+
+
+
+
+
+
+
+
+class TideModuleTests(SimpleTestCase):
+    def test_high_tide_when_now_is_in_the_top_quarter(self):
+        reading = read_tide_from_hourly(hourly_tide_payload(NOW, phase=0), NOW)
+
+
+        self.assertTrue(reading.high)
+        self.assertIsNone(reading.unavailable_reason)
+
+    def test_low_tide_when_now_is_at_the_bottom(self):
+        self.assertFalse(read_tide_from_hourly(hourly_tide_payload(NOW, phase=math.pi), NOW).high)
+
+    def test_mid_tide_is_not_high(self):
+        self.assertFalse(read_tide_from_hourly(hourly_tide_payload(NOW, phase=math.pi / 2), NOW).high)
+
+    def test_uses_24_hours_before_and_after(self):
+        reading = read_tide_from_hourly(hourly_tide_payload(NOW, phase=0), NOW)
+
+        self.assertAlmostEqual(reading.highest, 0.6, places=2)
+        self.assertLess(reading.lowest, -0.55)
+
+    def test_unavailable_when_series_does_not_cover_now(self):
+        reading = read_tide_from_hourly(hourly_tide_payload(NOW, phase=0), NOW + timedelta(days=3))
+
+        self.assertIsNone(reading.high)
+        self.assertIn("hora atual", reading.unavailable_reason)
+
+    def test_unavailable_when_window_is_too_short(self):
+        payload = hourly_tide_payload(NOW, phase=0, hours_before=3, hours_after=3)
+
+        reading = read_tide_from_hourly(payload, NOW)
+
+        self.assertIsNone(reading.high)
+        self.assertIn("insuficientes", reading.unavailable_reason)
+
+    def test_flat_sea_level_is_unavailable(self):
+        self.assertIsNone(is_high_tide(0.3, [0.3] * 49))
+
+    def test_unexpected_format_never_raises(self):
+        reading = read_tide_from_hourly({"hourly": "quebrado"}, NOW)
+
+        self.assertIsNone(reading.high)
+        self.assertIsNotNone(reading.unavailable_reason)
+
+
+class TideInProviderTests(SimpleTestCase):
+    def live_fetch(self, mocked_urlopen, marine_hourly):
+        marine_payload = {
+            "current": {"time": "2026-11-08T12:00", "wave_height": 0.7, "wave_period": 8,
+                        "sea_surface_temperature": 23.2, "sea_level_height_msl": 0.6},
+            **marine_hourly,
+        }
+        weather_payload = {
+            "current": {"time": "2026-11-08T12:00", "temperature_2m": 28.0, "wind_speed_10m": 12.0, "precipitation": 0.0},
+            "hourly": {"time": ["2026-11-08T11:00"], "precipitation": [0.0]},
+        }
+        mocked_urlopen.side_effect = [
+            FakeResponse(json.dumps(marine_payload).encode()),
+            FakeResponse(json.dumps(weather_payload).encode()),
+        ]
+        base = FixtureConditionsProvider().fetch(BEACH_POINTS[1], now=NOW)
+        return OpenMeteoProvider(timeout=2).fetch(BEACH_POINTS[1], base=base, now=NOW)
+
+    @patch("bluetideapp.services.providers.urlopen")
+    def test_live_tide_reaches_conditions_with_two_forecast_days(self, mocked_urlopen):
+        result = self.live_fetch(mocked_urlopen, hourly_tide_payload(NOW, phase=0))
+
+        self.assertTrue(result.high_tide)
+        self.assertIsNone(result.tide_note)
+        self.assertIn("forecast_days=2", mocked_urlopen.call_args_list[0].args[0])
+
+    @patch("bluetideapp.services.providers.urlopen")
+    def test_live_low_tide(self, mocked_urlopen):
+        self.assertFalse(self.live_fetch(mocked_urlopen, hourly_tide_payload(NOW, phase=math.pi)).high_tide)
+
+    @patch("bluetideapp.services.providers.urlopen")
+    def test_missing_tide_series_is_unavailable_with_reason(self, mocked_urlopen):
+        result = self.live_fetch(mocked_urlopen, {})
+
+        self.assertEqual(result.origin, "live")
+        self.assertIsNone(result.high_tide)
+        self.assertIn("série hora a hora", result.tide_note)
+
+
+class TideInRecommendationTests(SimpleTestCase):
+    def setUp(self):
+        self.base = sprint9_conditions("propria", COLLECTED_15_10, 0.0, 2.0, False)
+
+    def test_light_rain_with_high_tide_is_yellow(self):
+        result = recommend(replace(self.base, high_tide=True), "tranquilo", now=SPRINT9_NOW)
+
+        self.assertEqual(result.color, "amarelo")
+        self.assertIn("Chuva fraca com maré alta", result.summary)
+
+    def test_light_rain_with_low_tide_is_green(self):
+        self.assertEqual(recommend(self.base, "tranquilo", now=SPRINT9_NOW).color, "verde")
+
+    def test_unavailable_tide_counts_as_not_high_and_is_explained(self):
+        result = recommend(replace(self.base, high_tide=None), "tranquilo", now=SPRINT9_NOW)
+
+        self.assertEqual(result.color, "verde")
+        self.assertEqual(result.confidence, "media")
+        self.assertIn("Maré sem dado: considerada não alta.", result.reasons)
+
+    def test_tide_note_is_not_added_to_red(self):
+        red = replace(self.base, water_status="impropria", high_tide=None)
+
+        self.assertNotIn("Maré sem dado: considerada não alta.", recommend(red, "tranquilo", now=SPRINT9_NOW).reasons)
+
+
+class ProfileBehaviorTests(SimpleTestCase):
+    def setUp(self):
+        self.base = FixtureConditionsProvider().fetch(BEACH_POINTS[1], now=NOW)
+
+    def rec(self, profile, **changes):
+        return recommend(replace(self.base, **changes), profile, now=NOW)
+
+    def test_bather_prefers_calm_sea(self):
+        calm, rough = self.rec("tranquilo", wave_height=0.6), self.rec("tranquilo", wave_height=1.5)
+
+        self.assertGreater(calm.fit, rough.fit)
+        self.assertIn("Ondas acima do ideal para banho tranquilo.", rough.reasons)
+
+    def test_bather_counts_rain_and_high_tide(self):
+        dry, wet = self.rec("tranquilo", rain_24h=0.2), self.rec("tranquilo", rain_24h=3.0)
+        low, high = self.rec("tranquilo", high_tide=False), self.rec("tranquilo", high_tide=True)
+
+        self.assertGreater(dry.fit, wet.fit)
+        self.assertGreater(low.fit, high.fit)
+        self.assertIn("Maré alta: menos faixa de areia.", high.reasons)
+
+    def test_surf_prefers_waves_in_range_and_light_wind(self):
+        good = self.rec("surf", wave_height=1.0, wind_speed=10)
+        flat = self.rec("surf", wave_height=0.4, wind_speed=10)
+        windy = self.rec("surf", wave_height=1.0, wind_speed=30)
+
+        self.assertGreater(good.fit, flat.fit)
+        self.assertGreater(good.fit, windy.fit)
+        self.assertIn("Vento forte bagunça o mar.", windy.reasons)
+
+    def test_surf_ignores_the_tide(self):
+        self.assertEqual(self.rec("surf", high_tide=False).fit, self.rec("surf", high_tide=True).fit)
+
+    def test_neutral_only_breaks_ties(self):
+        result = self.rec("neutro", wave_height=0.6, wind_speed=10, rain_24h=0.2)
+
+        self.assertEqual(result.fit, 3)
+        self.assertEqual(len(result.reasons), 1)
+        self.assertTrue(result.reasons[0].startswith("Água própria"))
+
+    def test_profile_never_changes_the_color(self):
+        rough = {"wave_height": 3.0, "wind_speed": 50}
+        for profile in ("tranquilo", "surf", "neutro"):
+            with self.subTest(profile=profile):
+                self.assertEqual(self.rec(profile, **rough).color, "verde")
+                self.assertEqual(self.rec(profile, water_status="impropria", wave_height=1.0).color, "vermelho")
+
+
+@override_settings(BLUETIDE_DATA_MODE="demo")
+class ProfileScreenTests(TestCase):
+    def setUp(self):
+        self.client = Client(HTTP_HOST="127.0.0.1")
+
+    def test_profile_screen_links_profiles_and_explains_weights(self):
+        self.client.login(username="demo", password="bluetide-demo")
+        response = self.client.get("/perfil/", {"perfil": "surf"})
+
+        self.assertContains(response, 'href="/web/?perfil=surf"')
+        self.assertContains(response, "Pesa mais a onda, depois o vento")
+
+    def test_detail_shows_tide_and_profile_weights(self):
+        response = self.client.get("/praias/ipanema-posto-9/", {"perfil": "tranquilo"})
+
+        self.assertContains(response, "Maré não alta")
+        self.assertContains(response, "Pesa mais a onda, depois a chuva")
+
+
+@override_settings(BLUETIDE_DATA_MODE="demo")
+class LoginTests(TestCase):
+    CREDENTIALS = {"username": "demo", "password": "bluetide-demo"}
+
+    def setUp(self):
+        self.client = Client(HTTP_HOST="127.0.0.1")
+
+    def test_demo_user_is_created_by_migration(self):
+        self.assertTrue(Usuario.objects.filter(username="demo").exists())
+
+    def test_login_page_renders_with_entrar_link_in_header(self):
+        response = self.client.get("/entrar/")
+
+        self.assertContains(response, "Entrar no BlueTide")
+        self.assertContains(response, 'href="/entrar/"')
+        self.assertNotContains(response, "Sair")
+
+    def test_login_redirects_to_app_and_shows_sair(self):
+        response = self.client.post("/entrar/", self.CREDENTIALS)
+
+        self.assertRedirects(response, "/web/", fetch_redirect_response=False)
+        page = self.client.get("/perfil/")
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Sair")
+        self.assertNotContains(page, 'href="/entrar/"')
+
+    def test_login_follows_next_for_protected_page(self):
+        response = self.client.post("/entrar/?next=/favoritos/", self.CREDENTIALS)
+
+        self.assertRedirects(response, "/favoritos/", fetch_redirect_response=False)
+
+    def test_wrong_password_stays_on_login(self):
+        response = self.client.post("/entrar/", {**self.CREDENTIALS, "password": "errada"})
+
+        self.assertContains(response, "Usuário ou senha incorretos")
+        self.assertEqual(self.client.get("/perfil/").status_code, 302)
+
+    def test_logout_returns_to_login_and_ends_session(self):
+        self.client.post("/entrar/", self.CREDENTIALS)
+
+        response = self.client.post("/sair/")
+
+        self.assertRedirects(response, "/entrar/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/perfil/").status_code, 302)
+
+    def test_map_and_search_stay_public(self):
+        for route in ("/", "/web/", "/pesquisa/", "/comparar/", "/faq/"):
+            with self.subTest(route=route):
+                self.assertEqual(self.client.get(route).status_code, 200)

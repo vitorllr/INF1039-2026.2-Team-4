@@ -7,10 +7,13 @@ from bluetideapp.services import inea
 
 
 class Command(BaseCommand):
-    help = "Gera o arquivo de qualidade da água a partir do histórico anual do INEA."
+    help = "Gera o arquivo de qualidade da água a partir dos PDFs do INEA."
 
     def add_arguments(self, parser):
         parser.add_argument("--pdf", type=Path, help="Usa um PDF local em vez de baixar do INEA.")
+        parser.add_argument(
+            "--boletim", type=Path, action="append", help="Boletim local da Ilha ou de Paquetá, junto com --pdf."
+        )
         parser.add_argument("--output", type=Path, default=inea.WATER_FILE_PATH)
         parser.add_argument("--year", type=int)
         parser.add_argument("--cache-dir", type=Path, help="Cache de PDFs por hash (padrão: .inea-cache ao lado da saída).")
@@ -22,6 +25,7 @@ class Command(BaseCommand):
                 options["output"],
                 options["pdf"],
                 options["year"],
+                options["boletim"],
                 cache_dir=options["cache_dir"],
                 force=options["force"],
                 today=timezone.localdate(),

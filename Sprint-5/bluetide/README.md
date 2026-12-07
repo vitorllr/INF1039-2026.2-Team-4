@@ -31,13 +31,22 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/web/`.
 
+## Demo login
+
+The migration `0002_demo_user` creates a public demonstration user.
+Username `demo`, password `bluetide-demo`.
+These credentials are for local demos only and are not a secret.
+Sign in at `/entrar/` and sign out with the "Sair" button in the header or sidebar.
+Profile, favorites and alerts need a session and redirect to the login page otherwise.
+The map, search, compare, details and FAQ stay public, so `BLUETIDE_DATA_MODE=demo` and the demo video keep working.
+
 ## Data configuration
 
 `BLUETIDE_DATA_MODE` accepts `live` or `demo` and defaults to `live`.
 `live` shows real INEA water quality from `bluetideapp/data/agua_inea.json` plus Open-Meteo sea and weather.
 `demo` uses the deterministic fixture and is what the automated tests and the demo video use.
 `BLUETIDE_HTTP_TIMEOUT` is the bounded Open-Meteo timeout in seconds and defaults to `4.0`.
-`BLUETIDE_DATA_CACHE_SECONDS` controls the in-process live-data cache and defaults to `300`.
+`BLUETIDE_DATA_CACHE_SECONDS` controls the in-process live-data cache and defaults to `900`.
 `BLUETIDE_WATER_DATA_FILE` overrides the water-quality JSON file and defaults to the committed INEA file.
 `DJANGO_SECRET_KEY` must be set to a private value outside development.
 `DJANGO_DEBUG` defaults to `true` and must be `false` in production.
@@ -53,16 +62,26 @@ The INEA file stores the absolute `collected_on` date, so the age shown in the a
 
 ## INEA water data
 
-INEA has no API, so `python manage.py atualizar_agua_inea` downloads the yearly history PDF from the INEA Rio de Janeiro page and rewrites `bluetideapp/data/agua_inea.json`.
+INEA has no API, so `python manage.py atualizar_agua_inea` downloads PDFs from the INEA Rio de Janeiro page and rewrites `bluetideapp/data/agua_inea.json`.
+Zona Sul and Zona Sudoeste come from the yearly history PDF.
+Ilha do Governador, Ramos and Paquetá come from their latest weekly bulletin, because their yearly histories stop in June 2026, so their date is the bulletin date.
 It needs `pip install -r requirements-inea.txt` and keeps the previous file if anything fails.
-`--pdf` reads a local PDF and `--output` writes elsewhere.
-Each posto is mapped to the nearest INEA monitoring point in `bluetideapp/data/inea_pontos.json`, estimated by distance.
+`--pdf` reads a local history PDF, `--boletim` (repeatable) adds local bulletins and `--output` writes elsewhere.
+
+`bluetideapp/data/pontos_inea.json` lists the 61 points INEA currently publishes for the city of Rio de Janeiro.
+Sepetiba is left out because its latest bulletin is from 2024.
+Coordinates come from the state's public `GPT_BALNEABILIDADE` layer, last edited in 2017, with IP006 and IP010 swapped back.
+BD011, FL008 and DM0000 are not in that layer, so their position is estimated from the bulletin description and labelled as approximate.
+
+Each Ipanema posto is mapped to the nearest INEA monitoring point in `bluetideapp/data/inea_pontos.json`, estimated by distance.
 INEA does not monitor by posto, so the app labels these as the nearest INEA point.
+The four points used by a posto appear inside it, and the other 57 are places of their own, for 62 places in total.
 The Sprint 9 rule marks a collection older than 9 days as old and older than 30 days as unusable, and the notice in the app says so.
 
-The command finds the "Último Boletim Divulgado" and the year-history links by link text, never by a fixed PDF address, and downloads with a 30 s timeout and a `User-Agent` that names the project.
+The command finds the "Último Boletim Divulgado" and the year-history links by link text, never by a fixed PDF address (the Ilha and Paquetá bulletins are told apart by the region name in the address), and downloads with a 30 s timeout and a `User-Agent` that names the project.
 PDFs are cached by SHA-256 in `.inea-cache/` next to the output file (`--cache-dir` changes it).
-Before writing, it checks that at least 30 points and 10 collection dates were read, that every mapped point has a valid collection that is not in the future, and that no posto goes back in time compared with the current file.
+Before writing, it checks that at least 30 points were read from the history, that it has enough collection dates (10, fewer early in the year), that all 61 points are present with no future date, and that no point goes back in time compared with the current file.
+A point marked "Não Realizada" with no earlier collection in the PDFs keeps its previous entry and date from the current output file, so a first run into an empty path fails in that case.
 The write is atomic (temporary file, then rename).
 On any failure it writes nothing, prints the reason and exits with status 1.
 If neither the PDF nor the day changed since the last success it exits 0 without rewriting, and `--force` rewrites anyway.
@@ -71,7 +90,7 @@ In January, when the new-year history is not on the page yet, it uses the previo
 ### Scheduling
 
 INEA collects mostly on Wednesdays and publishes about a day later, so twice a day is enough.
-Each run makes 2 small requests.
+Each run makes 4 small requests (5 during the January fallback).
 
 cron, at 10:00 and 17:00:
 
@@ -110,9 +129,17 @@ launchd (macOS), saved as `~/Library/LaunchAgents/br.bluetide.inea.plist` and lo
 Point `BLUETIDE_WATER_DATA_FILE` at the same output path when starting the app.
 Alert when the job exits non-zero or when `generated_at` in the file is more than 10 days old.
 
-Live marine and weather data come from Open-Meteo.
+Live marine and weather data come from Open-Meteo, in one marine and one weather request for all places.
+Wave and tide values inside Guanabara Bay come from the same coarse ocean model and are less reliable there.
 If Open-Meteo fails, the UI keeps the supporting values visible but suspends recommendations.
 If the official water-quality file is missing, live weather alone cannot produce a recommendation.
+
+## Map
+
+The map is an SVG drawn by the app, with no map tiles or third-party scripts.
+The coastline in `templates/_contorno_rio.html` is generated once by `scripts/gerar_contorno.py` from OpenStreetMap data (ODbL, credited on the map).
+Points that would overlap are grouped into a numbered circle until you zoom in.
+Numbers written into the SVG must be rendered inside `{% localize off %}`, otherwise pt-BR writes a decimal comma.
 
 ## Validation
 

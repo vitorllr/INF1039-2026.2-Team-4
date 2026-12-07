@@ -11,7 +11,9 @@ from django.core.management.base import CommandError
 from django.test import SimpleTestCase
 
 from .services import inea
-from .services.inea_pdf import ler_historico, ler_ultimo_boletim, normalizar_status
+from .services.catalog import BEACH_POINTS
+from .services.inea_pdf import ler_historico, ler_texto_do_boletim, ler_ultimo_boletim, normalizar_status
+from .tests import inea_points
 
 try:
     import pdfplumber  # noqa: F401
@@ -22,7 +24,9 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures" / "inea"
 BULLETIN_URL = "https://www.inea.rj.gov.br/wp-content/uploads/2026/11/Zona-sudoeste-e-Zona-sul-18-11-26.pdf"
 URL_2026 = "https://www.inea.rj.gov.br/wp-content/uploads/2026/11/barra_e_zona_sul_historico-3.pdf"
 URL_2025 = "https://www.inea.rj.gov.br/wp-content/uploads/2026/01/barra_e_zona_sul_historico.pdf"
-TODAY = date(2026, 11, 23)
+ILHA_URL = "https://www.inea.rj.gov.br/wp-content/uploads/2026/11/Ilha-do-Governador-e-Ramos-12-11-26.pdf"
+PAQUETA_URL = "https://www.inea.rj.gov.br/wp-content/uploads/2026/11/Paqueta-16-11-26.pdf"
+TODAY = date(2026, 12, 7)
 
 
 def read(name):
@@ -41,6 +45,8 @@ def fake_fetcher(responses):
 def normal_responses():
     return {
         inea.PAGE_URL: read("pagina_rio_de_janeiro.html"),
+        ILHA_URL: read("boletim_ilha_2026-11-25.pdf"),
+        PAQUETA_URL: read("boletim_paqueta_2026-12-01.pdf"),
         URL_2026: read("historico_2026.pdf"),
         URL_2025: read("historico_2026.pdf"),
         BULLETIN_URL: read("ultimo_boletim_2026-11-18.pdf"),
@@ -123,7 +129,10 @@ class JobTests(SimpleTestCase):
         self.assertEqual(data["source_url"], URL_2026)
         self.assertEqual(data["points"]["ipanema-posto-8"]["water"]["status"], "impropria")
         self.assertEqual(data["points"]["ipanema-posto-7"]["water"]["collected_on"], "2026-11-18")
-        self.assertEqual(len(list(self.cache.glob("*.pdf"))), 1)
+        self.assertEqual(set(data["points"]), {beach.slug for beach in BEACH_POINTS})
+        self.assertEqual(data["points"]["inea-iu0000"]["water"]["source"], "INEA, boletim de 01/12/2026")
+        self.assertEqual(data["points"]["inea-gl0001"]["water"]["collected_on"], "2026-11-25")
+        self.assertEqual(len(list(self.cache.glob("*.pdf"))), 3)
         self.assertEqual(list(self.output.parent.glob("*.tmp")), [])
 
     def test_second_run_without_changes_keeps_the_file(self):
@@ -188,11 +197,49 @@ class JobTests(SimpleTestCase):
             point["coletas"] = point["coletas"][:3]
 
         with self.assertRaisesRegex(inea.IneaError, "datas"):
-            inea.check_dates(points)
+            inea.check_dates(points, TODAY)
+        inea.check_dates(points, date(2026, 1, 20))
 
     def test_future_collection_fails(self):
         with self.assertRaisesRegex(inea.IneaError, "futura"):
             self.run_job(normal_responses(), today=date(2026, 11, 10))
+
+
+    def test_point_without_valid_collection_keeps_its_previous_entry(self):
+        points = inea_points()
+        points["IU0000"] = {"coletas": [(date(2026, 12, 1), "nao_realizada")], "boletim": True}
+        kept = {"status": "propria", "collected_on": "2026-11-24", "inea_point": "IU0000"}
+        postos_map = json.loads(inea.POINTS_MAP_PATH.read_text(encoding="utf-8"))
+
+        data = inea.build_water_data(
+            points, postos_map, "u", today=TODAY, previous={"points": {"inea-iu0000": {"water": kept}}}
+        )
+
+        self.assertEqual(data["points"]["inea-iu0000"]["water"], kept)
+        with self.assertRaisesRegex(inea.IneaError, "IU0000"):
+            inea.build_water_data(points, postos_map, "u", today=TODAY)
+
+    def test_missing_region_bulletin_keeps_previous_file(self):
+        self.run_job(normal_responses())
+        before = self.output.read_bytes()
+        broken = normal_responses()
+        del broken[PAQUETA_URL]
+
+        with self.assertRaises(inea.IneaError):
+            self.run_job(broken, force=True)
+        self.assertEqual(self.output.read_bytes(), before)
+
+
+class BulletinStatusTests(SimpleTestCase):
+    def test_status_never_comes_from_another_row_or_the_legend(self):
+        points = ler_texto_do_boletim(
+            "01 de DEZEMBRO de 2026\nIU0000 Rua A Não Realizada\nRR0000 Rua B Própria\n"
+            "GS0000 Rua C Interditada\nBalneabilidade Imprópria"
+        )
+
+        self.assertEqual(points["IU0000"]["coletas"][0][1], "nao_realizada")
+        self.assertEqual(points["RR0000"]["coletas"][0][1], "propria")
+        self.assertNotIn("GS0000", points)
 
 
 class CommandTests(SimpleTestCase):

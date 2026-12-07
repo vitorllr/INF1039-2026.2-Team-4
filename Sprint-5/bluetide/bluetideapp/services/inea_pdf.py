@@ -133,29 +133,47 @@ def ler_historico(caminho_do_pdf):
     return pontos
 
 
+def _data_do_boletim(texto):
+    titulo = re.search(r"(\d{1,2}) de ([A-Za-zçÇ]+) de (\d{4})", texto)
+    if not titulo:
+        raise ValueError("Data não encontrada no boletim do INEA")
+    dia, mes, ano = titulo.groups()
+    return date(int(ano), NUMERO_DO_MES[mes.lower()], int(dia))
+
+
+def _texto_do_pdf(caminho_do_pdf):
+    import pdfplumber
+
+    with pdfplumber.open(caminho_do_pdf) as pdf:
+        return "\n".join(pagina.extract_text() or "" for pagina in pdf.pages)
+
+
+def ler_texto_do_boletim(texto):
+    """Boletim da Ilha e de Paquetá: uma data no título e um status por ponto."""
+    emitido_em = _data_do_boletim(texto)
+    # O status não pode vir da linha de outro ponto nem da legenda do rodapé
+    linha = r"\b([A-Z]{2}\d{4})\b(?:(?!\b[A-Z]{2}\d{4}\b|Balneabilidade).)*?(Imprópria|Própria|[Nn]ão [Rr]ealizada)"
+    pontos = {}
+    for codigo, status in re.findall(linha, texto, re.S):
+        pontos[codigo] = {"coletas": [(emitido_em, normalizar_status(status))], "boletim": True}
+    return pontos
+
+
+def ler_boletim(caminho_do_pdf):
+    return ler_texto_do_boletim(_texto_do_pdf(caminho_do_pdf))
+
+
 def normalizar_codigo(codigo):
-    """O boletim do dia usa 4 caracteres (IP03) e o histórico usa 5 (IP003)."""
+    """O boletim da Zona Sul usa 4 caracteres (IP03) e o histórico usa 5 (IP003)."""
     if re.fullmatch(r"[A-Z]{2}\d{2}", codigo):
         return f"{codigo[:2]}0{codigo[2:]}"
     return codigo
 
 
 def ler_ultimo_boletim(caminho_do_pdf):
-    """Lê o boletim de 1 página. Devolve (data do boletim, {codigo: status})."""
-    import pdfplumber
-
-    with pdfplumber.open(caminho_do_pdf) as pdf:
-        texto = "\n".join((pagina.extract_text() or "") for pagina in pdf.pages)
-
-    titulo = re.search(r"(\d{1,2}) de ([A-Za-zÀ-ÿ]+) de (\d{4})", texto)
-    if not titulo:
-        raise ValueError("Data do boletim não encontrada no título")
-    mes = NUMERO_DO_MES.get(titulo.group(2).lower())
-    if mes is None:
-        raise ValueError(f"Mês desconhecido no título do boletim: {titulo.group(2)!r}")
-    data = date(int(titulo.group(3)), mes, int(titulo.group(1)))
-
+    """Boletim da Zona Sul. Devolve (data do boletim, {codigo: status})."""
+    texto = _texto_do_pdf(caminho_do_pdf)
     status = {}
     for codigo, texto_do_status in re.findall(r"\b([A-Z]{2}\d{2,3})\s+(Própria|Imprópria|Não Realizada)", texto):
         status[normalizar_codigo(codigo)] = normalizar_status(texto_do_status)
-    return data, status
+    return _data_do_boletim(texto), status
