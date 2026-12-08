@@ -2218,3 +2218,330 @@ label.settings-row {
     gap: 0.55rem;
     margin-bottom: 0.9rem;
 }
+
+/* ---------- Página inicial: mapa ---------- */
+
+.page-mapa .page-frame {
+    padding-top: 2.2rem;
+}
+
+.page-mapa h1 {
+    margin-bottom: 0.35rem;
+    font-size: clamp(1.9rem, 3vw, 2.6rem);
+    text-wrap: balance;
+}
+
+.page-mapa .page-heading {
+    align-items: center;
+    margin-bottom: 1.4rem;
+}
+
+.page-mapa .page-heading .button-secondary {
+    flex: none;
+}
+
+/* Botões e chips respondem ao ponteiro e ao clique. */
+.page-mapa .profile-link,
+.page-mapa .button-secondary {
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+.page-mapa .profile-link:active,
+.page-mapa .button-secondary:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+/* Avisos: um painel só, em vez de faixas empilhadas. */
+.map-notices {
+    margin-bottom: 1.4rem;
+    overflow: hidden;
+    border: 1px solid #ecd9bd;
+    border-radius: var(--radius-sm);
+    background: #fdf8f0;
+}
+
+.map-notices:not(:has(.banner)) {
+    display: none;
+}
+
+.map-notices .mode-banner {
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink-700);
+    background: transparent;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.map-notices .mode-banner + .mode-banner {
+    border-top: 1px solid #f0e3cf;
+}
+
+.map-notices .mode-banner svg {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.1rem;
+    color: var(--warning);
+}
+
+.map-notices .mode-banner strong {
+    color: #6b3f0a;
+}
+
+/* Mapa à esquerda, lista à direita. */
+.page-mapa .map-layout {
+    align-items: start;
+    gap: 0 1.5rem;
+}
+
+.page-mapa .area-selector {
+    grid-column: 1 / -1;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+}
+
+.page-mapa .area-selector .profile-link {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0.45rem 0.85rem;
+}
+
+.page-mapa .area-selector .profile-link:hover {
+    border-color: var(--tide-600);
+    color: var(--ocean-900);
+}
+
+.page-mapa .area-selector .profile-link.is-active {
+    border-color: var(--ocean-900);
+    color: var(--white);
+    background: var(--ocean-900);
+    box-shadow: 0 6px 16px rgba(11, 60, 93, 0.18);
+}
+
+.page-mapa .area-count {
+    color: var(--ink-500);
+    opacity: 1;
+}
+
+.page-mapa .is-active .area-count {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.page-mapa .coast-map {
+    box-shadow: var(--shadow-sm);
+}
+
+/* Pino focado pelo teclado: contorno escuro, além do anel. */
+.page-mapa .map-pin:focus-visible .map-pin-dot {
+    stroke: var(--ink-900);
+    stroke-width: 4px;
+}
+
+.page-mapa .map-legend {
+    gap: 0.4rem 1.1rem;
+    margin-top: 0.8rem;
+}
+
+/* Fontes dos dados: rodapé discreto do mapa. */
+.map-sources {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+}
+
+.map-sources .mode-banner {
+    margin: 0 0 0.35rem;
+    padding: 0;
+    border: 0;
+    color: var(--ink-500);
+    background: transparent;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.map-sources .mode-banner svg {
+    width: 16px;
+    height: 16px;
+    color: var(--tide-700);
+}
+
+.map-sources .mode-banner strong {
+    color: var(--ink-700);
+}
+
+.map-sources .source-credit {
+    margin: 0;
+    padding-left: calc(16px + 0.8rem);
+    font-size: 0.78rem;
+}
+
+/* Painel "Melhores para você". */
+.page-mapa .map-summary {
+    gap: 0.9rem;
+}
+
+.best-intro h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1.45rem;
+}
+
+.best-intro p {
+    margin-bottom: 0.35rem;
+    line-height: 1.5;
+}
+
+.best-intro p:last-child {
+    margin-bottom: 0;
+}
+
+.page-mapa .profile-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.2rem;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--foam-50);
+}
+
+.page-mapa .profile-selector .profile-link {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.4rem;
+    border-color: transparent;
+    border-radius: 10px;
+    color: var(--ink-500);
+    background: transparent;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.page-mapa .profile-selector .profile-link:hover {
+    color: var(--ocean-900);
+    background: var(--white);
+}
+
+.page-mapa .profile-selector .profile-link.is-active {
+    border-color: var(--line);
+    color: var(--ocean-900);
+    background: var(--white);
+    box-shadow: 0 2px 8px rgba(6, 43, 66, 0.1);
+}
+
+.best-empty {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 1.1rem;
+    border: 1px dashed #bcd6db;
+    border-radius: var(--radius-md);
+    color: var(--ink-700);
+    background: var(--foam-50);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.best-empty svg {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    fill: none;
+    stroke: var(--tide-700);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.best-empty p {
+    margin: 0;
+}
+
+.best-empty strong {
+    display: block;
+    color: var(--ocean-900);
+}
+
+.page-mapa .map-summary > .button-secondary {
+    width: 100%;
+}
+
+/* Com a barra lateral, duas colunas só cabem a partir de 1180px. */
+@media (min-width: 1181px) {
+    .page-mapa .map-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+    }
+
+    .page-mapa .map-summary {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+@media (max-width: 1180px) {
+    .page-mapa .map-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page-mapa .map-summary {
+        margin-top: 1.75rem;
+    }
+}
+
+@media (max-width: 680px) {
+    .page-mapa .page-frame {
+        padding-top: 1rem;
+    }
+
+    .page-mapa h1 {
+        margin-bottom: 0;
+        font-size: 1.45rem;
+        letter-spacing: -0.03em;
+    }
+
+    .best-intro h2 {
+        font-size: 1.2rem;
+    }
+
+    /* Alvos de toque com 44px no celular. */
+    .page-mapa .area-selector .profile-link,
+    .page-mapa .profile-selector .profile-link {
+        min-height: 44px;
+    }
+
+    .page-mapa .page-heading {
+        flex-direction: row;
+        align-items: center;
+        margin-bottom: 0.8rem;
+    }
+
+    .page-mapa .page-heading p {
+        display: none;
+    }
+
+    .page-mapa .page-heading .button-secondary {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    .map-notices {
+        margin-bottom: 0.8rem;
+    }
+
+    .map-notices .mode-banner {
+        gap: 0.6rem;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.76rem;
+        line-height: 1.45;
+    }
+
+    .page-mapa .map-legend {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
